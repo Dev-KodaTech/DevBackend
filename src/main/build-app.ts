@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import fastifyCors from '@fastify/cors';
 import fastifyHelmet from '@fastify/helmet';
+import fastifyJwt from '@fastify/jwt';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
@@ -12,6 +13,13 @@ import {
   validatorCompiler,
 } from 'fastify-type-provider-zod';
 
+import { AuthenticateAccount } from '../modules/accounts/application/authenticate-account.js';
+import { Login } from '../modules/accounts/application/login.js';
+import { RegisterAccount } from '../modules/accounts/application/register-account.js';
+import { Argon2PasswordHasher } from '../modules/accounts/infrastructure/argon2-password-hasher.js';
+import { JwtTokenIssuer } from '../modules/accounts/infrastructure/jwt-token-issuer.js';
+import { PrismaAccountRepository } from '../modules/accounts/infrastructure/prisma-account-repository.js';
+import { registerAccountRoutes } from '../modules/accounts/interface/http/account-routes.js';
 import type { NotificationQueue } from '../modules/notifications/application/notification-queue.js';
 import type { Clock } from '../shared/application/clock.js';
 import type { IdGenerator } from '../shared/application/id-generator.js';
@@ -19,6 +27,7 @@ import type { Env } from '../shared/infrastructure/config/env.js';
 import { createLogger } from '../shared/infrastructure/logger/logger.js';
 import type { PrismaClient } from '../shared/infrastructure/prisma/prisma-client.js';
 import type { Redis } from '../shared/infrastructure/redis/redis-connection.js';
+import { registerAuthenticate } from '../shared/interface/http/authenticate.js';
 import { registerHealthRoutes } from '../shared/interface/http/health-routes.js';
 import { registerErrorHandler } from '../shared/interface/http/problem-details.js';
 
@@ -71,6 +80,11 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
         retryAfterSeconds: Math.ceil(context.ttl / 1000),
       }),
   });
+  void app.register(fastifyJwt, {
+    secret: deps.env.jwt.secret,
+    sign: { algorithm: 'HS256' },
+    verify: { algorithms: ['HS256'] },
+  });
   void app.register(fastifySwagger, {
     openapi: {
       openapi: '3.1.0',
@@ -83,6 +97,14 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
   });
   void app.register(fastifySwaggerUi, { routePrefix: '/docs', staticCSP: true });
 
+  const accounts = new PrismaAccountRepository(deps.prisma);
+  const passwordHasher = new Argon2PasswordHasher();
+  const tokenIssuer = new JwtTokenIssuer(
+    (payload, options) => app.jwt.sign(payload, options),
+    deps.env.jwt.expiresInSeconds,
+  );
+  registerAuthenticate(app, new AuthenticateAccount(accounts));
+
   // Rotas em plugins para serem registradas depois do swagger (que coleta as rotas via onRoute).
   void app.register((scope, _options, done) => {
     registerHealthRoutes(scope, {
@@ -91,6 +113,11 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
         return true;
       },
       redis: async () => (await deps.redis.ping()) === 'PONG',
+    });
+    registerAccountRoutes(scope, {
+      registerAccount: new RegisterAccount(accounts, passwordHasher, deps.idGenerator, deps.clock),
+      login: new Login(accounts, passwordHasher, tokenIssuer),
+      authRateLimitPerMinute: deps.rateLimit.auth,
     });
     done();
   });
