@@ -406,16 +406,16 @@ dados individuais; reinvestimentos não contam.
 
 ### Testes da User Story 9 (escrever primeiro, devem falhar) ⚠️
 
-- [ ] T172 [P] [US9] Teste unitário de `GetDailyVolume` em `tests/unit/modules/investments/application/get-daily-volume.test.ts`: consulta `[clock.startOfDay(today), clock.startOfDay(today + 1))`; devolve `{ date, btcBought, btcSold }`; sem operações → zeros
-- [ ] T173 [P] [US9] Teste de integração em `tests/integration/investments/daily-volume.test.ts`: cenário 1 (fixtures `PURCHASE` de 100000 e 200000 sats e `REDEMPTION` de 50000 sats hoje em contas distintas → `btcBought: "0.00300000"`, `btcSold: "0.00050000"`); `REINVESTMENT` hoje não conta; `PURCHASE` às 23:30 de ontem em São Paulo (02:30Z de hoje) não conta; cenário 2 (nada hoje → `"0.00000000"` nos dois); cenário 3 (a resposta só tem as chaves `date`, `btcBought`, `btcSold`)
+- [X] T172 [P] [US9] Teste unitário de `GetDailyVolume` em `tests/unit/modules/investments/application/get-daily-volume.test.ts`: consulta `[clock.startOfDay(today), clock.startOfDay(today + 1))`; devolve `{ date, btcBought, btcSold }`; sem operações → zeros
+- [X] T173 [P] [US9] Teste de integração em `tests/integration/investments/daily-volume.test.ts`: cenário 1 (fixtures `PURCHASE` de 100000 e 200000 sats e `REDEMPTION` de 50000 sats hoje em contas distintas → `btcBought: "0.00300000"`, `btcSold: "0.00050000"`); `REINVESTMENT` hoje não conta; `PURCHASE` às 23:30 de ontem em São Paulo (02:30Z de hoje) não conta; cenário 2 (nada hoje → `"0.00000000"` nos dois); cenário 3 (a resposta só tem as chaves `date`, `btcBought`, `btcSold`)
 
 ### Implementação da User Story 9
 
-- [ ] T174 [P] [US9] Definir a porta `VolumeReader` (`sumSats(start, end) → Result<{ bought: BitcoinAmount, sold: BitcoinAmount }, PersistenceFailure>`) em `src/modules/investments/application/volume-reader.ts`
-- [ ] T175 [US9] Implementar o caso de uso `GetDailyVolume` em `src/modules/investments/application/get-daily-volume.ts`
-- [ ] T176 [P] [US9] Implementar `PrismaVolumeReader` (`groupBy type` com `_sum.sats` em `type IN ('PURCHASE', 'REDEMPTION')` e `occurred_at` no intervalo; usa o índice `(type, occurred_at)`) em `src/modules/investments/infrastructure/prisma-volume-reader.ts`
-- [ ] T177 [US9] Acrescentar o schema `{ date, btcBought, btcSold }` em `src/modules/investments/interface/http/investment-schemas.ts` e a rota autenticada `GET /v1/volume/daily` em `src/modules/investments/interface/http/investment-routes.ts`
-- [ ] T178 [US9] Ligar `PrismaVolumeReader` e `GetDailyVolume` em `src/main/build-app.ts`
+- [X] T174 [P] [US9] Definir a porta `VolumeReader` (`sumSats(start, end) → Result<{ bought: BitcoinAmount, sold: BitcoinAmount }, PersistenceFailure>`) em `src/modules/investments/application/volume-reader.ts`
+- [X] T175 [US9] Implementar o caso de uso `GetDailyVolume` em `src/modules/investments/application/get-daily-volume.ts`
+- [X] T176 [P] [US9] Implementar `PrismaVolumeReader` (`groupBy type` com `_sum.sats` em `type IN ('PURCHASE', 'REDEMPTION')` e `occurred_at` no intervalo; usa o índice `(type, occurred_at)`) em `src/modules/investments/infrastructure/prisma-volume-reader.ts`
+- [X] T177 [US9] Acrescentar o schema `{ date, btcBought, btcSold }` em `src/modules/investments/interface/http/investment-schemas.ts` e a rota autenticada `GET /v1/volume/daily` em `src/modules/investments/interface/http/investment-routes.ts`
+- [X] T178 [US9] Ligar `PrismaVolumeReader` e `GetDailyVolume` em `src/main/build-app.ts`
 
 **Checkpoint**: T172–T173 passam.
 

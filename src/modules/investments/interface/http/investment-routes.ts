@@ -2,10 +2,12 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
+import type { GetDailyVolume } from '../../application/get-daily-volume.js';
 import type { ListPositions } from '../../application/list-positions.js';
 import type { PurchaseBitcoin } from '../../application/purchase-bitcoin.js';
 import type { RedeemBitcoin } from '../../application/redeem-bitcoin.js';
 import {
+  dailyVolumeResponse,
   positionsResponse,
   purchaseBody,
   purchaseResponse,
@@ -17,6 +19,7 @@ export type InvestmentRoutesDependencies = {
   purchaseBitcoin: PurchaseBitcoin;
   listPositions: ListPositions;
   redeemBitcoin: RedeemBitcoin;
+  getDailyVolume: GetDailyVolume;
 };
 
 export function registerInvestmentRoutes(
@@ -130,6 +133,30 @@ export function registerInvestmentRoutes(
           buyPrice: quote.buyPrice.toDecimalString(),
           quotedAt: quote.quotedAt.toISOString(),
         },
+      });
+    },
+  );
+
+  routes.get(
+    '/v1/volume/daily',
+    {
+      onRequest: app.authenticate,
+      schema: {
+        tags: ['investments'],
+        summary: 'Volume de bitcoin comprado e vendido hoje por todos os clientes',
+        security: [{ bearerAuth: [] }],
+        response: { 200: dailyVolumeResponse },
+      },
+    },
+    async (request, reply) => {
+      const result = await deps.getDailyVolume.execute();
+      if (!result.isOk) return sendProblem(reply, request, result.error);
+
+      const { date, btcBought, btcSold } = result.value;
+      return reply.send({
+        date: date.toString(),
+        btcBought: btcBought.toDecimalString(),
+        btcSold: btcSold.toDecimalString(),
       });
     },
   );
