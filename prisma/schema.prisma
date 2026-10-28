@@ -1,0 +1,103 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id           String   @id @db.Uuid
+  /// 1–120 caracteres, `trim`
+  name         String
+  /// lowercase + `trim`; **UNIQUE** (FR-002)
+  email        String   @unique
+  /// argon2id; nunca retornado nem logado (FR-004)
+  passwordHash String   @map("password_hash")
+  /// default `0`; `CHECK (balance_cents >= 0)` (FR-013)
+  balanceCents BigInt   @default(0) @map("balance_cents")
+  createdAt    DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @map("updated_at") @db.Timestamptz(3)
+
+  investments   Investment[]
+  ledgerEntries LedgerEntry[]
+
+  @@map("accounts")
+}
+
+enum InvestmentStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum InvestmentOrigin {
+  PURCHASE
+  REINVESTMENT
+}
+
+enum LedgerEntryType {
+  DEPOSIT
+  PURCHASE
+  REDEMPTION
+  REINVESTMENT
+}
+
+model Investment {
+  id                 String           @id @db.Uuid
+  accountId          String           @map("account_id") @db.Uuid
+  /// da sequence `investment_fifo_seq` na compra; copiado no reinvestimento (FR-029)
+  fifoSequence       BigInt           @map("fifo_sequence")
+  /// instante da compra; herdado no reinvestimento (FR-029)
+  purchasedAt        DateTime         @map("purchased_at") @db.Timestamptz(3)
+  investedCents      BigInt           @map("invested_cents")
+  purchasePriceCents BigInt           @map("purchase_price_cents")
+  sats               BigInt
+  status             InvestmentStatus
+  origin             InvestmentOrigin
+  /// obrigatório se `origin = REINVESTMENT`
+  sourceInvestmentId String?          @map("source_investment_id") @db.Uuid
+  closedAt           DateTime?        @map("closed_at") @db.Timestamptz(3)
+  createdAt          DateTime         @map("created_at") @db.Timestamptz(3)
+
+  account          Account      @relation(fields: [accountId], references: [id])
+  sourceInvestment Investment?  @relation("Reinvestment", fields: [sourceInvestmentId], references: [id], onDelete: Restrict)
+  reinvestments    Investment[] @relation("Reinvestment")
+
+  @@index([accountId, status])
+  @@map("investments")
+}
+
+/// Movimentação do extrato; insert-only.
+model LedgerEntry {
+  id           String          @id @db.Uuid
+  accountId    String          @map("account_id") @db.Uuid
+  /// agrupa as entradas de uma mesma operação (resgate + reinvestimento)
+  operationId  String          @map("operation_id") @db.Uuid
+  type         LedgerEntryType
+  amountCents  BigInt          @map("amount_cents")
+  sats         BigInt?
+  priceCents   BigInt?         @map("price_cents")
+  investmentId String?         @map("investment_id") @db.Uuid
+  occurredAt   DateTime        @map("occurred_at") @db.Timestamptz(3)
+
+  account Account @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, occurredAt])
+  @@index([type, occurredAt])
+  @@map("ledger_entries")
+}
+
+model QuoteSnapshot {
+  id             String   @id @db.Uuid
+  /// múltiplo exato de 10 min; UNIQUE (idempotência, FR-015)
+  slotAt         DateTime @unique @map("slot_at") @db.Timestamptz(3)
+  buyPriceCents  BigInt   @map("buy_price_cents")
+  sellPriceCents BigInt   @map("sell_price_cents")
+  quotedAt       DateTime @map("quoted_at") @db.Timestamptz(3)
+  createdAt      DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@map("quote_snapshots")
+}

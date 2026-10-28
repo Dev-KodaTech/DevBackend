@@ -1,0 +1,81 @@
+import { unauthenticated } from '../../../src/shared/application/app-error.js';
+import type {
+  FinancialTransaction,
+  FinancialUnitOfWork,
+  LockedAccount,
+} from '../../../src/shared/application/financial-unit-of-work.js';
+import type { LedgerEntry } from '../../../src/shared/domain/ledger-entry.js';
+import { Money } from '../../../src/shared/domain/money.js';
+import { err, type Result } from '../../../src/shared/domain/result.js';
+
+type AccountInput = { id: string; name?: string; email?: string; balance?: Money };
+
+/** Contas e ledger em memória; serializa por conta e descarta as alterações quando `work` falha. */
+export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
+  private readonly accounts = new Map<string, LockedAccount>();
+  private readonly ledger: LedgerEntry[] = [];
+  private readonly locks = new Map<string, Promise<unknown>>();
+
+  addAccount({
+    id,
+    name = 'Ana Souza',
+    email = 'ana@example.com',
+    balance = Money.ZERO,
+  }: AccountInput): void {
+    this.accounts.set(id, { id, name, email, balance });
+  }
+
+  balanceOf(accountId: string): Money | undefined {
+    return this.accounts.get(accountId)?.balance;
+  }
+
+  ledgerOf(accountId: string): LedgerEntry[] {
+    return this.ledger.filter((entry) => entry.accountId === accountId);
+  }
+
+  get allLedgerEntries(): readonly LedgerEntry[] {
+    return this.ledger;
+  }
+
+  runForAccount<T, E>(
+    accountId: string,
+    work: (tx: FinancialTransaction) => Promise<Result<T, E>>,
+  ) {
+    const previous = this.locks.get(accountId) ?? Promise.resolve();
+    const run = previous.then(() => this.runLocked(accountId, work));
+    this.locks.set(
+      accountId,
+      run.catch(() => undefined),
+    );
+    return run;
+  }
+
+  private async runLocked<T, E>(
+    accountId: string,
+    work: (tx: FinancialTransaction) => Promise<Result<T, E>>,
+  ): Promise<Result<T, E | ReturnType<typeof unauthenticated>>> {
+    const account = this.accounts.get(accountId);
+    if (account === undefined) return err(unauthenticated());
+
+    let balance = account.balance;
+    const staged: LedgerEntry[] = [];
+    const tx: FinancialTransaction = {
+      account,
+      setBalance: (value) => {
+        balance = value;
+        return Promise.resolve();
+      },
+      appendLedgerEntry: (entry) => {
+        staged.push(entry);
+        return Promise.resolve();
+      },
+    };
+
+    const result = await work(tx);
+    if (result.isOk) {
+      this.accounts.set(accountId, { ...account, balance });
+      this.ledger.push(...staged);
+    }
+    return result;
+  }
+}

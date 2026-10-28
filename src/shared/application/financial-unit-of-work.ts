@@ -1,0 +1,29 @@
+import type { LedgerEntry } from '../domain/ledger-entry.js';
+import type { Money } from '../domain/money.js';
+import type { Result } from '../domain/result.js';
+import type { PersistenceFailure, Unauthenticated } from './app-error.js';
+
+export type LockedAccount = {
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+  readonly balance: Money;
+};
+
+export interface FinancialTransaction {
+  /** Conta lida após o lock da linha. */
+  readonly account: LockedAccount;
+  setBalance(balance: Money): Promise<void>;
+  appendLedgerEntry(entry: LedgerEntry): Promise<void>;
+}
+
+export interface FinancialUnitOfWork {
+  /**
+   * Trava a linha da conta e executa `work` em uma transação: commit quando `work` devolve `ok`,
+   * rollback quando devolve `err`. Conta inexistente → `Unauthenticated`.
+   */
+  runForAccount<T, E>(
+    accountId: string,
+    work: (tx: FinancialTransaction) => Promise<Result<T, E>>,
+  ): Promise<Result<T, E | Unauthenticated | PersistenceFailure>>;
+}
