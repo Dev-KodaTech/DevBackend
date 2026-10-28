@@ -1,3 +1,4 @@
+import type { Investment } from '../../../src/modules/investments/domain/investment.js';
 import { unauthenticated } from '../../../src/shared/application/app-error.js';
 import type {
   FinancialTransaction,
@@ -10,11 +11,16 @@ import { err, type Result } from '../../../src/shared/domain/result.js';
 
 type AccountInput = { id: string; name?: string; email?: string; balance?: Money };
 
-/** Contas e ledger em memória; serializa por conta e descarta as alterações quando `work` falha. */
+/**
+ * Contas, ledger e investimentos em memória; serializa por conta e descarta as alterações quando
+ * `work` falha. Como a sequence do PostgreSQL, a sequência FIFO não volta atrás no rollback.
+ */
 export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
   private readonly accounts = new Map<string, LockedAccount>();
   private readonly ledger: LedgerEntry[] = [];
+  private readonly investments: Investment[] = [];
   private readonly locks = new Map<string, Promise<unknown>>();
+  private fifoSequence = 0n;
 
   addAccount({
     id,
@@ -35,6 +41,10 @@ export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
 
   get allLedgerEntries(): readonly LedgerEntry[] {
     return this.ledger;
+  }
+
+  investmentsOf(accountId: string): Investment[] {
+    return this.investments.filter((investment) => investment.accountId === accountId);
   }
 
   runForAccount<T, E>(
@@ -59,6 +69,7 @@ export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
 
     let balance = account.balance;
     const staged: LedgerEntry[] = [];
+    const stagedInvestments: Investment[] = [];
     const tx: FinancialTransaction = {
       account,
       setBalance: (value) => {
@@ -69,12 +80,21 @@ export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
         staged.push(entry);
         return Promise.resolve();
       },
+      nextFifoSequence: () => {
+        this.fifoSequence += 1n;
+        return Promise.resolve(this.fifoSequence);
+      },
+      createInvestment: (investment) => {
+        stagedInvestments.push(investment);
+        return Promise.resolve();
+      },
     };
 
     const result = await work(tx);
     if (result.isOk) {
       this.accounts.set(accountId, { ...account, balance });
       this.ledger.push(...staged);
+      this.investments.push(...stagedInvestments);
     }
     return result;
   }

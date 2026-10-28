@@ -20,6 +20,8 @@ import { Argon2PasswordHasher } from '../modules/accounts/infrastructure/argon2-
 import { JwtTokenIssuer } from '../modules/accounts/infrastructure/jwt-token-issuer.js';
 import { PrismaAccountRepository } from '../modules/accounts/infrastructure/prisma-account-repository.js';
 import { registerAccountRoutes } from '../modules/accounts/interface/http/account-routes.js';
+import { PurchaseBitcoin } from '../modules/investments/application/purchase-bitcoin.js';
+import { registerInvestmentRoutes } from '../modules/investments/interface/http/investment-routes.js';
 import type { NotificationQueue } from '../modules/notifications/application/notification-queue.js';
 import { GetCurrentQuote } from '../modules/quotes/application/get-current-quote.js';
 import type { QuoteProvider } from '../modules/quotes/application/quote-provider.js';
@@ -146,6 +148,16 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
       getBalance: new GetBalance(new PrismaBalanceReader(deps.prisma)),
     });
     registerQuoteRoutes(scope, { getCurrentQuote });
+    registerInvestmentRoutes(scope, {
+      purchaseBitcoin: new PurchaseBitcoin(
+        getCurrentQuote,
+        financialUnitOfWork,
+        deps.notificationQueue,
+        deps.clock,
+        deps.idGenerator,
+        app.log,
+      ),
+    });
     done();
   });
 

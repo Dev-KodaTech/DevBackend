@@ -1,3 +1,4 @@
+import type { Investment } from '../../modules/investments/domain/investment.js';
 import type { LedgerEntry } from '../domain/ledger-entry.js';
 import type { Money } from '../domain/money.js';
 import type { Result } from '../domain/result.js';
@@ -15,6 +16,9 @@ export interface FinancialTransaction {
   readonly account: LockedAccount;
   setBalance(balance: Money): Promise<void>;
   appendLedgerEntry(entry: LedgerEntry): Promise<void>;
+  /** Próximo valor da sequence `investment_fifo_seq` (posição FIFO da compra). */
+  nextFifoSequence(): Promise<bigint>;
+  createInvestment(investment: Investment): Promise<void>;
 }
 
 export interface FinancialUnitOfWork {
