@@ -22,6 +22,8 @@ import { PrismaAccountRepository } from '../modules/accounts/infrastructure/pris
 import { registerAccountRoutes } from '../modules/accounts/interface/http/account-routes.js';
 import type { NotificationQueue } from '../modules/notifications/application/notification-queue.js';
 import { Deposit } from '../modules/wallet/application/deposit.js';
+import { GetBalance } from '../modules/wallet/application/get-balance.js';
+import { PrismaBalanceReader } from '../modules/wallet/infrastructure/prisma-balance-reader.js';
 import { registerWalletRoutes } from '../modules/wallet/interface/http/wallet-routes.js';
 import type { Clock } from '../shared/application/clock.js';
 import type { IdGenerator } from '../shared/application/id-generator.js';
@@ -131,6 +133,7 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
         deps.idGenerator,
         app.log,
       ),
+      getBalance: new GetBalance(new PrismaBalanceReader(deps.prisma)),
     });
     done();
   });
