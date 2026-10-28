@@ -6,11 +6,18 @@ import type { NotificationJob, NotificationQueue } from '../application/notifica
 
 export const NOTIFICATIONS_QUEUE = 'notifications';
 
+export type NotificationQueueOptions = {
+  /** Atraso base do backoff exponencial; reduzido nos testes. */
+  backoffDelayMs?: number;
+};
+
 export class BullMqNotificationQueue implements NotificationQueue {
   private readonly queue: Queue;
+  private readonly backoffDelayMs: number;
 
-  constructor(connection: ConnectionOptions) {
+  constructor(connection: ConnectionOptions, options: NotificationQueueOptions = {}) {
     this.queue = new Queue(NOTIFICATIONS_QUEUE, { connection });
+    this.backoffDelayMs = options.backoffDelayMs ?? 30_000;
   }
 
   async enqueue(job: NotificationJob): Promise<Result<void, Unexpected>> {
@@ -19,7 +26,7 @@ export class BullMqNotificationQueue implements NotificationQueue {
         // O BullMQ rejeita `:` em ids customizados.
         jobId: `${job.name}-${job.data.operationId}`,
         attempts: 8,
-        backoff: { type: 'exponential', delay: 30_000 },
+        backoff: { type: 'exponential', delay: this.backoffDelayMs },
         removeOnComplete: 1000,
         removeOnFail: false,
       });
