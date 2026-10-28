@@ -231,16 +231,16 @@ com compra, é verificado em T127 da US5.)
 
 ### Testes da User Story 3 (escrever primeiro, devem falhar) ⚠️
 
-- [ ] T104 [P] [US3] Teste unitário de `GetBalance` (saldo lido pela porta e devolvido como `Money`; `PersistenceFailure` propagado) em `tests/unit/modules/wallet/application/get-balance.test.ts`
-- [ ] T105 [P] [US3] Teste de integração em `tests/integration/wallet/balance.test.ts`: cenário 1 (conta nova → `200 {"balance":"0.00"}`); depósitos de `"100.00"` e `"200.00"` → `"300.00"`; sem token → `401`; o saldo de outra conta não interfere
+- [X] T104 [P] [US3] Teste unitário de `GetBalance` (saldo lido pela porta e devolvido como `Money`; `PersistenceFailure` propagado) em `tests/unit/modules/wallet/application/get-balance.test.ts`
+- [X] T105 [P] [US3] Teste de integração em `tests/integration/wallet/balance.test.ts`: cenário 1 (conta nova → `200 {"balance":"0.00"}`); depósitos de `"100.00"` e `"200.00"` → `"300.00"`; sem token → `401`; o saldo de outra conta não interfere
 
 ### Implementação da User Story 3
 
-- [ ] T106 [P] [US3] Definir a porta `BalanceReader` (`getBalance(accountId) → Result<Money, Unauthenticated | PersistenceFailure>`) em `src/modules/wallet/application/balance-reader.ts`
-- [ ] T107 [US3] Implementar o caso de uso `GetBalance` em `src/modules/wallet/application/get-balance.ts`
-- [ ] T108 [P] [US3] Implementar `PrismaBalanceReader` (lê `balance_cents` sem lock) em `src/modules/wallet/infrastructure/prisma-balance-reader.ts`
-- [ ] T109 [US3] Acrescentar o schema de resposta `{ balance }` em `src/modules/wallet/interface/http/wallet-schemas.ts` e a rota autenticada `GET /v1/balance` em `src/modules/wallet/interface/http/wallet-routes.ts`
-- [ ] T110 [US3] Ligar `PrismaBalanceReader` e `GetBalance` em `src/main/build-app.ts`
+- [X] T106 [P] [US3] Definir a porta `BalanceReader` (`getBalance(accountId) → Result<Money, Unauthenticated | PersistenceFailure>`) em `src/modules/wallet/application/balance-reader.ts`
+- [X] T107 [US3] Implementar o caso de uso `GetBalance` em `src/modules/wallet/application/get-balance.ts`
+- [X] T108 [P] [US3] Implementar `PrismaBalanceReader` (lê `balance_cents` sem lock) em `src/modules/wallet/infrastructure/prisma-balance-reader.ts`
+- [X] T109 [US3] Acrescentar o schema de resposta `{ balance }` em `src/modules/wallet/interface/http/wallet-schemas.ts` e a rota autenticada `GET /v1/balance` em `src/modules/wallet/interface/http/wallet-routes.ts`
+- [X] T110 [US3] Ligar `PrismaBalanceReader` e `GetBalance` em `src/main/build-app.ts`
 
 **Checkpoint**: T104–T105 passam.
 

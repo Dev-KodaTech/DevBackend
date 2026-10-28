@@ -3,10 +3,12 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
 import type { Deposit } from '../../application/deposit.js';
-import { depositBody, depositResponse } from './wallet-schemas.js';
+import type { GetBalance } from '../../application/get-balance.js';
+import { balanceResponse, depositBody, depositResponse } from './wallet-schemas.js';
 
 export type WalletRoutesDependencies = {
   deposit: Deposit;
+  getBalance: GetBalance;
 };
 
 export function registerWalletRoutes(app: FastifyInstance, deps: WalletRoutesDependencies): void {
@@ -39,6 +41,25 @@ export function registerWalletRoutes(app: FastifyInstance, deps: WalletRoutesDep
         balance: balance.toDecimalString(),
         occurredAt: occurredAt.toISOString(),
       });
+    },
+  );
+
+  routes.get(
+    '/v1/balance',
+    {
+      onRequest: app.authenticate,
+      schema: {
+        tags: ['wallet'],
+        summary: 'Saldo disponível em reais',
+        security: [{ bearerAuth: [] }],
+        response: { 200: balanceResponse },
+      },
+    },
+    async (request, reply) => {
+      const result = await deps.getBalance.execute({ accountId: request.accountId });
+      if (!result.isOk) return sendProblem(reply, request, result.error);
+
+      return reply.send({ balance: result.value.balance.toDecimalString() });
     },
   );
 }

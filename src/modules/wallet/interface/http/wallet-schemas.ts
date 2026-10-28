@@ -10,3 +10,7 @@ export const depositResponse = z.object({
   balance: z.string().meta({ example: '150.00' }),
   occurredAt: z.iso.datetime(),
 });
+
+export const balanceResponse = z.object({
+  balance: z.string().meta({ example: '150.00' }),
+});
