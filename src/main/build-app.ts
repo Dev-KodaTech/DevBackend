@@ -22,6 +22,7 @@ import { PrismaAccountRepository } from '../modules/accounts/infrastructure/pris
 import { registerAccountRoutes } from '../modules/accounts/interface/http/account-routes.js';
 import { ListPositions } from '../modules/investments/application/list-positions.js';
 import { PurchaseBitcoin } from '../modules/investments/application/purchase-bitcoin.js';
+import { RedeemBitcoin } from '../modules/investments/application/redeem-bitcoin.js';
 import { PrismaInvestmentReader } from '../modules/investments/infrastructure/prisma-investment-reader.js';
 import { registerInvestmentRoutes } from '../modules/investments/interface/http/investment-routes.js';
 import type { NotificationQueue } from '../modules/notifications/application/notification-queue.js';
@@ -160,6 +161,14 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
         app.log,
       ),
       listPositions: new ListPositions(getCurrentQuote, new PrismaInvestmentReader(deps.prisma)),
+      redeemBitcoin: new RedeemBitcoin(
+        getCurrentQuote,
+        financialUnitOfWork,
+        deps.notificationQueue,
+        deps.clock,
+        deps.idGenerator,
+        app.log,
+      ),
     });
     done();
   });

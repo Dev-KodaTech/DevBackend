@@ -1,10 +1,11 @@
-import { unexpected, type Unexpected } from '../../../shared/application/app-error.js';
-import { err, ok, type Result } from '../../../shared/domain/result.js';
+import type { Unexpected } from '../../../shared/application/app-error.js';
+import { ok, type Result } from '../../../shared/domain/result.js';
 import type { EmailSender } from './email-sender.js';
 import type { NotificationJob } from './notification-queue.js';
 import { depositConfirmation } from './templates/deposit-confirmation.js';
 import type { EmailContent } from './templates/email-content.js';
 import { purchaseConfirmation } from './templates/purchase-confirmation.js';
+import { redemptionConfirmation } from './templates/redemption-confirmation.js';
 
 export class SendNotificationEmail {
   constructor(private readonly emailSender: EmailSender) {}
@@ -27,9 +28,8 @@ function contentFor(job: NotificationJob): Result<EmailContent, Unexpected> {
       return ok(depositConfirmation(job.data));
     case 'purchase-confirmation':
       return ok(purchaseConfirmation(job.data));
-    // O template de resgate (US7) entra em uma próxima fase.
     case 'redemption-confirmation':
-      return err(unexpected(new Error(`Template ainda não implementado: ${job.name}`)));
+      return ok(redemptionConfirmation(job.data));
     default:
       return assertNever(job);
   }

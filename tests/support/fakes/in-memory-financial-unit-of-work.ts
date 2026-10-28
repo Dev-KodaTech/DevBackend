@@ -43,6 +43,10 @@ export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
     return this.ledger;
   }
 
+  addInvestment(investment: Investment): void {
+    this.investments.push(investment);
+  }
+
   investmentsOf(accountId: string): Investment[] {
     return this.investments.filter((investment) => investment.accountId === accountId);
   }
@@ -70,6 +74,7 @@ export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
     let balance = account.balance;
     const staged: LedgerEntry[] = [];
     const stagedInvestments: Investment[] = [];
+    const stagedClosings = new Map<string, Date>();
     const tx: FinancialTransaction = {
       account,
       setBalance: (value) => {
@@ -88,12 +93,28 @@ export class InMemoryFinancialUnitOfWork implements FinancialUnitOfWork {
         stagedInvestments.push(investment);
         return Promise.resolve();
       },
+      listActiveInvestments: () =>
+        Promise.resolve(
+          this.investmentsOf(accountId)
+            .filter((investment) => investment.status === 'ACTIVE')
+            .sort((left, right) => Number(left.fifoSequence - right.fifoSequence)),
+        ),
+      closeInvestment: (id, closedAt) => {
+        stagedClosings.set(id, closedAt);
+        return Promise.resolve();
+      },
     };
 
     const result = await work(tx);
     if (result.isOk) {
       this.accounts.set(accountId, { ...account, balance });
       this.ledger.push(...staged);
+      this.investments.forEach((investment, index) => {
+        const closedAt = stagedClosings.get(investment.id);
+        if (closedAt !== undefined) {
+          this.investments[index] = { ...investment, status: 'CLOSED', closedAt };
+        }
+      });
       this.investments.push(...stagedInvestments);
     }
     return result;
