@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
+import { problemResponses } from '../../../../shared/interface/http/schemas/problem-responses.js';
 import type { Login } from '../../application/login.js';
 import type { RegisterAccount } from '../../application/register-account.js';
 import {
@@ -30,7 +31,7 @@ export function registerAccountRoutes(app: FastifyInstance, deps: AccountRoutesD
         tags: ['accounts'],
         summary: 'Cadastro de conta',
         body: registerAccountBody,
-        response: { 201: registerAccountResponse },
+        response: { 201: registerAccountResponse, ...problemResponses(400, 409) },
       },
     },
     async (request, reply) => {
@@ -50,7 +51,7 @@ export function registerAccountRoutes(app: FastifyInstance, deps: AccountRoutesD
         tags: ['accounts'],
         summary: 'Login',
         body: loginBody,
-        response: { 200: loginResponse },
+        response: { 200: loginResponse, ...problemResponses(400, 401) },
       },
     },
     async (request, reply) => {

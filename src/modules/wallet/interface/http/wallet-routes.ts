@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
+import { problemResponses } from '../../../../shared/interface/http/schemas/problem-responses.js';
 import type { Deposit } from '../../application/deposit.js';
 import type { GetBalance } from '../../application/get-balance.js';
 import { balanceResponse, depositBody, depositResponse } from './wallet-schemas.js';
@@ -23,7 +24,7 @@ export function registerWalletRoutes(app: FastifyInstance, deps: WalletRoutesDep
         summary: 'Depósito em reais',
         security: [{ bearerAuth: [] }],
         body: depositBody,
-        response: { 201: depositResponse },
+        response: { 201: depositResponse, ...problemResponses(400, 401) },
       },
     },
     async (request, reply) => {
@@ -52,7 +53,7 @@ export function registerWalletRoutes(app: FastifyInstance, deps: WalletRoutesDep
         tags: ['wallet'],
         summary: 'Saldo disponível em reais',
         security: [{ bearerAuth: [] }],
-        response: { 200: balanceResponse },
+        response: { 200: balanceResponse, ...problemResponses(401) },
       },
     },
     async (request, reply) => {

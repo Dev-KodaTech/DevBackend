@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
+import { problemResponses } from '../../../../shared/interface/http/schemas/problem-responses.js';
 import type { GetDailyVolume } from '../../application/get-daily-volume.js';
 import type { ListPositions } from '../../application/list-positions.js';
 import type { PurchaseBitcoin } from '../../application/purchase-bitcoin.js';
@@ -37,7 +38,7 @@ export function registerInvestmentRoutes(
         summary: 'Compra de bitcoin pela cotação de venda',
         security: [{ bearerAuth: [] }],
         body: purchaseBody,
-        response: { 201: purchaseResponse },
+        response: { 201: purchaseResponse, ...problemResponses(400, 401, 422, 503) },
       },
     },
     async (request, reply) => {
@@ -69,7 +70,7 @@ export function registerInvestmentRoutes(
         summary: 'Resgate em reais com liquidação FIFO pela cotação de compra',
         security: [{ bearerAuth: [] }],
         body: redemptionBody,
-        response: { 201: redemptionResponse },
+        response: { 201: redemptionResponse, ...problemResponses(400, 401, 422, 503) },
       },
     },
     async (request, reply) => {
@@ -111,7 +112,7 @@ export function registerInvestmentRoutes(
         tags: ['investments'],
         summary: 'Posição dos investimentos ativos pela cotação de compra atual',
         security: [{ bearerAuth: [] }],
-        response: { 200: positionsResponse },
+        response: { 200: positionsResponse, ...problemResponses(401, 503) },
       },
     },
     async (request, reply) => {
@@ -145,7 +146,7 @@ export function registerInvestmentRoutes(
         tags: ['investments'],
         summary: 'Volume de bitcoin comprado e vendido hoje por todos os clientes',
         security: [{ bearerAuth: [] }],
-        response: { 200: dailyVolumeResponse },
+        response: { 200: dailyVolumeResponse, ...problemResponses(401) },
       },
     },
     async (request, reply) => {

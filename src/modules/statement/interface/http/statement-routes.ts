@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
+import { problemResponses } from '../../../../shared/interface/http/schemas/problem-responses.js';
 import type { ListStatement } from '../../application/list-statement.js';
 import { statementQuery, statementResponse } from './statement-schemas.js';
 
@@ -24,7 +25,7 @@ export function registerStatementRoutes(
         summary: 'Extrato de depósitos, compras, resgates e reinvestimentos',
         security: [{ bearerAuth: [] }],
         querystring: statementQuery,
-        response: { 200: statementResponse },
+        response: { 200: statementResponse, ...problemResponses(400, 401) },
       },
     },
     async (request, reply) => {
