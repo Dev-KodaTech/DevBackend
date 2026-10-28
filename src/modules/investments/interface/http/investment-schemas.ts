@@ -58,3 +58,11 @@ export const redemptionResponse = z.object({
     .nullable()
     .meta({ description: '`null` quando não houve liquidação parcial.' }),
 });
+
+export const dailyVolumeResponse = z.object({
+  date: z.iso
+    .date()
+    .meta({ example: '2026-10-27', description: 'Dia corrente em America/Sao_Paulo.' }),
+  btcBought: z.string().meta({ example: '0.00300000' }),
+  btcSold: z.string().meta({ example: '0.00050000' }),
+});
