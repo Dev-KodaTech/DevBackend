@@ -2,11 +2,13 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
+import type { ListPositions } from '../../application/list-positions.js';
 import type { PurchaseBitcoin } from '../../application/purchase-bitcoin.js';
-import { purchaseBody, purchaseResponse } from './investment-schemas.js';
+import { positionsResponse, purchaseBody, purchaseResponse } from './investment-schemas.js';
 
 export type InvestmentRoutesDependencies = {
   purchaseBitcoin: PurchaseBitcoin;
+  listPositions: ListPositions;
 };
 
 export function registerInvestmentRoutes(
@@ -43,6 +45,40 @@ export function registerInvestmentRoutes(
         price: price.toDecimalString(),
         purchasedAt: purchasedAt.toISOString(),
         balance: balance.toDecimalString(),
+      });
+    },
+  );
+
+  routes.get(
+    '/v1/investments',
+    {
+      onRequest: app.authenticate,
+      schema: {
+        tags: ['investments'],
+        summary: 'Posição dos investimentos ativos pela cotação de compra atual',
+        security: [{ bearerAuth: [] }],
+        response: { 200: positionsResponse },
+      },
+    },
+    async (request, reply) => {
+      const result = await deps.listPositions.execute({ accountId: request.accountId });
+      if (!result.isOk) return sendProblem(reply, request, result.error);
+
+      const { investments, quote } = result.value;
+      return reply.send({
+        investments: investments.map((position) => ({
+          id: position.id,
+          purchasedAt: position.purchasedAt.toISOString(),
+          amountInvested: position.amountInvested.toDecimalString(),
+          btcAmount: position.btcAmount.toDecimalString(),
+          purchasePrice: position.purchasePrice.toDecimalString(),
+          priceVariationPercent: position.priceVariationPercent,
+          currentGrossValue: position.currentGrossValue.toDecimalString(),
+        })),
+        quote: {
+          buyPrice: quote.buyPrice.toDecimalString(),
+          quotedAt: quote.quotedAt.toISOString(),
+        },
       });
     },
   );

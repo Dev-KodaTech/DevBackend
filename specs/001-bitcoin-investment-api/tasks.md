@@ -320,18 +320,18 @@ conferir `priceVariationPercent` e `currentGrossValue`.
 
 ### Testes da User Story 6 (escrever primeiro, devem falhar) ⚠️
 
-- [ ] T139 [P] [US6] Teste unitário da regra de posição em `tests/unit/modules/investments/domain/position.test.ts`: `grossValue = (sats × buyNow) ÷↓ SATS` (100000 sats a `55000000n` → `55000n`); `variationBp = trunc((buyNow − purchasePrice) × 10000 / purchasePrice)` com truncamento em direção a zero; formatação `1000` → `"10.00"`, `-100` → `"-1.00"`, `2500` → `"25.00"`, `-50` → `"-0.50"`, `0` → `"0.00"`; 1/3 de variação negativa trunca para zero, não para baixo
-- [ ] T140 [P] [US6] Teste unitário de `ListPositions` em `tests/unit/modules/investments/application/list-positions.test.ts`: `QuoteUnavailable` propagado; lista vazia com cotação ok → `investments: []`; usa `buyPrice` (não `sellPrice`) da cotação atual; ordem por `fifoSequence` ascendente
-- [ ] T141 [P] [US6] Teste de integração em `tests/integration/investments/positions.test.ts`: cenário 1 (0,001 BTC a `500000.00`, compra atual `550000.00` → `priceVariationPercent: "10.00"`, `currentGrossValue: "550.00"`); cenário 2 (comprado com venda `500000.00`, compra atual `495000.00` → `"-1.00"` e `"495.00"`); cenário 3 (sem investimentos → `investments: []`); cenário 4 (investimento `CLOSED` inserido por fixture não aparece); resposta inclui `quote: { buyPrice, quotedAt }`; ordem FIFO; fonte falhando → `503`; investimentos de outra conta não aparecem
+- [X] T139 [P] [US6] Teste unitário da regra de posição em `tests/unit/modules/investments/domain/position.test.ts`: `grossValue = (sats × buyNow) ÷↓ SATS` (100000 sats a `55000000n` → `55000n`); `variationBp = trunc((buyNow − purchasePrice) × 10000 / purchasePrice)` com truncamento em direção a zero; formatação `1000` → `"10.00"`, `-100` → `"-1.00"`, `2500` → `"25.00"`, `-50` → `"-0.50"`, `0` → `"0.00"`; 1/3 de variação negativa trunca para zero, não para baixo
+- [X] T140 [P] [US6] Teste unitário de `ListPositions` em `tests/unit/modules/investments/application/list-positions.test.ts`: `QuoteUnavailable` propagado; lista vazia com cotação ok → `investments: []`; usa `buyPrice` (não `sellPrice`) da cotação atual; ordem por `fifoSequence` ascendente
+- [X] T141 [P] [US6] Teste de integração em `tests/integration/investments/positions.test.ts`: cenário 1 (0,001 BTC a `500000.00`, compra atual `550000.00` → `priceVariationPercent: "10.00"`, `currentGrossValue: "550.00"`); cenário 2 (comprado com venda `500000.00`, compra atual `495000.00` → `"-1.00"` e `"495.00"`); cenário 3 (sem investimentos → `investments: []`); cenário 4 (investimento `CLOSED` inserido por fixture não aparece); resposta inclui `quote: { buyPrice, quotedAt }`; ordem FIFO; fonte falhando → `503`; investimentos de outra conta não aparecem
 
 ### Implementação da User Story 6
 
-- [ ] T142 [P] [US6] Implementar as funções puras `calculateGrossValue(sats, buyPrice) → Money`, `calculateVariationBasisPoints(purchasePrice, buyPrice) → bigint` e `formatBasisPoints(bp) → string` em `src/modules/investments/domain/position.ts`
-- [ ] T143 [P] [US6] Definir a porta `InvestmentReader` (`listActive(accountId) → Result<Investment[], PersistenceFailure>`, ordenado por `fifoSequence` ASC) em `src/modules/investments/application/investment-reader.ts`
-- [ ] T144 [US6] Implementar o caso de uso `ListPositions` (`GetCurrentQuote` + `InvestmentReader`; monta cada item com `purchasedAt`, `amountInvested`, `btcAmount`, `purchasePrice`, `priceVariationPercent`, `currentGrossValue`) em `src/modules/investments/application/list-positions.ts`
-- [ ] T145 [P] [US6] Implementar `PrismaInvestmentReader` (`WHERE account_id = ? AND status = 'ACTIVE' ORDER BY fifo_sequence ASC`) em `src/modules/investments/infrastructure/prisma-investment-reader.ts`
-- [ ] T146 [US6] Acrescentar o schema de resposta da posição em `src/modules/investments/interface/http/investment-schemas.ts` e a rota autenticada `GET /v1/investments` em `src/modules/investments/interface/http/investment-routes.ts`
-- [ ] T147 [US6] Ligar `PrismaInvestmentReader` e `ListPositions` em `src/main/build-app.ts`
+- [X] T142 [P] [US6] Implementar as funções puras `calculateGrossValue(sats, buyPrice) → Money`, `calculateVariationBasisPoints(purchasePrice, buyPrice) → bigint` e `formatBasisPoints(bp) → string` em `src/modules/investments/domain/position.ts`
+- [X] T143 [P] [US6] Definir a porta `InvestmentReader` (`listActive(accountId) → Result<Investment[], PersistenceFailure>`, ordenado por `fifoSequence` ASC) em `src/modules/investments/application/investment-reader.ts`
+- [X] T144 [US6] Implementar o caso de uso `ListPositions` (`GetCurrentQuote` + `InvestmentReader`; monta cada item com `purchasedAt`, `amountInvested`, `btcAmount`, `purchasePrice`, `priceVariationPercent`, `currentGrossValue`) em `src/modules/investments/application/list-positions.ts`
+- [X] T145 [P] [US6] Implementar `PrismaInvestmentReader` (`WHERE account_id = ? AND status = 'ACTIVE' ORDER BY fifo_sequence ASC`) em `src/modules/investments/infrastructure/prisma-investment-reader.ts`
+- [X] T146 [US6] Acrescentar o schema de resposta da posição em `src/modules/investments/interface/http/investment-schemas.ts` e a rota autenticada `GET /v1/investments` em `src/modules/investments/interface/http/investment-routes.ts`
+- [X] T147 [US6] Ligar `PrismaInvestmentReader` e `ListPositions` em `src/main/build-app.ts`
 
 **Checkpoint**: T139–T141 passam.
 
