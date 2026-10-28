@@ -21,11 +21,14 @@ import { JwtTokenIssuer } from '../modules/accounts/infrastructure/jwt-token-iss
 import { PrismaAccountRepository } from '../modules/accounts/infrastructure/prisma-account-repository.js';
 import { registerAccountRoutes } from '../modules/accounts/interface/http/account-routes.js';
 import type { NotificationQueue } from '../modules/notifications/application/notification-queue.js';
+import { Deposit } from '../modules/wallet/application/deposit.js';
+import { registerWalletRoutes } from '../modules/wallet/interface/http/wallet-routes.js';
 import type { Clock } from '../shared/application/clock.js';
 import type { IdGenerator } from '../shared/application/id-generator.js';
 import type { Env } from '../shared/infrastructure/config/env.js';
 import { createLogger } from '../shared/infrastructure/logger/logger.js';
 import type { PrismaClient } from '../shared/infrastructure/prisma/prisma-client.js';
+import { PrismaFinancialUnitOfWork } from '../shared/infrastructure/prisma/prisma-financial-unit-of-work.js';
 import type { Redis } from '../shared/infrastructure/redis/redis-connection.js';
 import { registerAuthenticate } from '../shared/interface/http/authenticate.js';
 import { registerHealthRoutes } from '../shared/interface/http/health-routes.js';
@@ -104,6 +107,7 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
     deps.env.jwt.expiresInSeconds,
   );
   registerAuthenticate(app, new AuthenticateAccount(accounts));
+  const financialUnitOfWork = new PrismaFinancialUnitOfWork(deps.prisma, deps.clock);
 
   // Rotas em plugins para serem registradas depois do swagger (que coleta as rotas via onRoute).
   void app.register((scope, _options, done) => {
@@ -118,6 +122,15 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
       registerAccount: new RegisterAccount(accounts, passwordHasher, deps.idGenerator, deps.clock),
       login: new Login(accounts, passwordHasher, tokenIssuer),
       authRateLimitPerMinute: deps.rateLimit.auth,
+    });
+    registerWalletRoutes(scope, {
+      deposit: new Deposit(
+        financialUnitOfWork,
+        deps.notificationQueue,
+        deps.clock,
+        deps.idGenerator,
+        app.log,
+      ),
     });
     done();
   });
