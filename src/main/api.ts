@@ -1,3 +1,4 @@
+import { MercadoBitcoinQuoteProvider } from '../modules/quotes/infrastructure/mercado-bitcoin-quote-provider.js';
 import { BullMqNotificationQueue } from '../modules/notifications/infrastructure/bullmq-notification-queue.js';
 import { SystemClock } from '../shared/infrastructure/clock/system-clock.js';
 import { loadEnv } from '../shared/infrastructure/config/env.js';
@@ -20,15 +21,21 @@ const env = envResult.value;
 const prisma = createPrismaClient(env.databaseUrl);
 const redis = createRedisConnection(env.redisUrl);
 const notificationQueue = new BullMqNotificationQueue(redisConnectionOptions(env.redisUrl));
+const clock = new SystemClock();
 
 const app = buildApp({
   env,
   rateLimit: { global: env.rateLimit.globalPerMinute, auth: env.rateLimit.authPerMinute },
   prisma,
   redis,
-  clock: new SystemClock(),
+  clock,
   idGenerator: new UuidV7IdGenerator(),
   notificationQueue,
+  quoteProvider: new MercadoBitcoinQuoteProvider({
+    url: env.quoteSourceUrl,
+    fetch: globalThis.fetch,
+    clock,
+  }),
 });
 
 let isShuttingDown = false;

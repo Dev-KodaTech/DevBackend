@@ -13,6 +13,7 @@ import {
   createRedisConnection,
   type Redis,
 } from '../../src/shared/infrastructure/redis/redis-connection.js';
+import { FakeQuoteProvider } from './fakes/fake-quote-provider.js';
 import { SequentialIdGenerator } from './fakes/sequential-id-generator.js';
 import { SpyNotificationQueue } from './fakes/spy-notification-queue.js';
 import { resetState } from './reset-state.js';
@@ -32,6 +33,7 @@ export type TestApp = {
   clock: Clock;
   idGenerator: SequentialIdGenerator;
   notifications: SpyNotificationQueue;
+  quotes: FakeQuoteProvider;
   resetState(): Promise<void>;
   close(): Promise<void>;
 };
@@ -57,7 +59,10 @@ export function testEnv(databaseUrl: string, redisUrl: string): Env {
   };
 }
 
-/** Monta a API com PostgreSQL e Redis reais (Testcontainers) e fakes para fila, ids e relógio. */
+/**
+ * Monta a API com PostgreSQL e Redis reais (Testcontainers) e fakes para fila, ids, relógio e
+ * fonte de cotação.
+ */
 export function createTestApp(overrides: TestAppOverrides = {}): TestApp {
   const env = testEnv(inject('databaseUrl'), inject('redisUrl'));
   const prisma = createPrismaClient(env.databaseUrl);
@@ -65,6 +70,7 @@ export function createTestApp(overrides: TestAppOverrides = {}): TestApp {
   const clock = overrides.clock ?? new SystemClock();
   const idGenerator = new SequentialIdGenerator();
   const notifications = new SpyNotificationQueue();
+  const quotes = new FakeQuoteProvider(clock);
 
   const app = buildApp({
     env,
@@ -74,6 +80,7 @@ export function createTestApp(overrides: TestAppOverrides = {}): TestApp {
     clock,
     idGenerator,
     notificationQueue: notifications,
+    quoteProvider: quotes,
   });
 
   return {
@@ -83,6 +90,7 @@ export function createTestApp(overrides: TestAppOverrides = {}): TestApp {
     clock,
     idGenerator,
     notifications,
+    quotes,
     resetState: () => resetState(prisma, redis),
     close: async () => {
       await app.close();
