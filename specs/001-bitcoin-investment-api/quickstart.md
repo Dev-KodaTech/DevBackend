@@ -108,3 +108,29 @@ concorrência, isolamento entre contas, operações recusadas sem efeito e sem e
 | Bloquear a saída para a fonte de cotação por > 60 s e tentar comprar | `503 quote-unavailable` com `Retry-After`; saldo inalterado |
 | `docker compose up -d --scale worker=2` | Snapshots continuam com um registro por slot (sem duplicatas) |
 | `docker compose stop worker` | Encerramento gracioso (logs mostram jobs concluídos antes de sair) |
+
+## Registro de validação (2026-10-28)
+
+Executado com `docker compose` em Docker Desktop (macOS), cotação real do Mercado Bitcoin.
+
+| Seção | Resultado |
+|-------|-----------|
+| 2. Subir o ambiente | `migrate` exited (0); `api`, `worker`, `postgres`, `redis`, `mailpit` healthy; `/health` → `200`, `/docs` → `200` |
+| 3. Fluxo principal | Conforme a tabela: saldo `500.00` após a compra e `600.00` após o resgate; `btcSold` = ⌈10000 × 10^8 ÷ 43502600⌉ = `0.00022988`; reinvestimento de `0.00091947` BTC (`399.99`) com `purchasedAt` e `price` da compra original; extrato com 4 entradas; 3 e-mails no mailpit |
+| 4. Cenários negativos | `401`, `422 insufficient-balance`, `400 invalid-amount`, `422 redemption-exceeds-available`, `400 invalid-date-range`, `401 invalid-credentials` (corpos idênticos para e-mail inexistente e senha errada, exceto `requestId`); problem+json sem stack; saldo inalterado |
+| 6. mailpit parado | depósito `201`; worker registra a falha e refaz; o e-mail chega ~35 s depois de religar o mailpit |
+| 6. fonte de cotação fora | `503 quote-unavailable` com `Retry-After: 10` em compra e posição; saldo inalterado |
+| 6. `--scale worker=2` | um único `quote_snapshots` por slot (20:30Z) e um único agendador por job no Redis |
+| 6. `stop worker` | ambas as réplicas saem com código 0 em ~1 s, com o log "Encerrando o worker" |
+
+Desvios e observações:
+
+- **Histórico vazio logo após subir**: esperado; o primeiro ponto aparece no slot seguinte à
+  subida do worker (aqui, 20:30Z).
+- **Fonte de cotação bloqueada**: simulada com uma segunda instância da API
+  (`docker compose run -p 3001:3000 -e QUOTE_SOURCE_URL=http://fonte-fora-do-ar.invalid/... api`)
+  em vez de bloquear a rede, com a última cotação no Redis já com mais de 60 s.
+- **Encerramento gracioso**: não havia job em andamento no momento do `stop`, então a drenagem
+  em si não foi observada; o worker não loga uma mensagem de conclusão após `worker.close()`.
+- **Teste de carga**: exige `RATE_LIMIT_GLOBAL_PER_MINUTE` elevado, porque toda a carga sai de um
+  único IP (ver README › Teste de carga).

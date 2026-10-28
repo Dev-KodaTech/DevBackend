@@ -1,0 +1,97 @@
+name: bitcoin-investment-api
+
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  image: bitcoin-investment-api:local
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bitcoins
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d bitcoins']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '8025:8025'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://localhost:8025/livez']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # One-shot: aplica as migrations e termina. Usa o estágio `build`, que tem a CLI do Prisma.
+  migrate:
+    build:
+      context: .
+      target: build
+    image: bitcoin-investment-api:migrate
+    env_file: .env
+    command: ['pnpm', 'prisma:migrate:deploy']
+    restart: 'no'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    environment:
+      # Sobrescrevível pelo shell para o teste de carga: RATE_LIMIT_GLOBAL_PER_MINUTE=100000.
+      RATE_LIMIT_GLOBAL_PER_MINUTE: ${RATE_LIMIT_GLOBAL_PER_MINUTE:-120}
+    ports:
+      - '3000:3000'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    <<: *app
+    command: ['node', 'dist/main/worker.js']
+    stop_grace_period: 30s
+    healthcheck:
+      test: ['CMD', 'node', 'dist/main/worker-healthcheck.js']
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+
+volumes:
+  postgres-data:
+  redis-data:

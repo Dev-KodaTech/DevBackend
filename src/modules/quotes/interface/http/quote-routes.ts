@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
+import { problemResponses } from '../../../../shared/interface/http/schemas/problem-responses.js';
 import type { GetCurrentQuote } from '../../application/get-current-quote.js';
 import type { GetQuoteHistory } from '../../application/get-quote-history.js';
 import { currentQuoteResponse, quoteHistoryResponse } from './quote-schemas.js';
@@ -22,7 +23,7 @@ export function registerQuoteRoutes(app: FastifyInstance, deps: QuoteRoutesDepen
         tags: ['quotes'],
         summary: 'Cotação atual do bitcoin (idade ≤ 60 s)',
         security: [{ bearerAuth: [] }],
-        response: { 200: currentQuoteResponse },
+        response: { 200: currentQuoteResponse, ...problemResponses(401, 503) },
       },
     },
     async (request, reply) => {
@@ -46,7 +47,7 @@ export function registerQuoteRoutes(app: FastifyInstance, deps: QuoteRoutesDepen
         tags: ['quotes'],
         summary: 'Histórico de cotação das últimas 24 h (slots de 10 min)',
         security: [{ bearerAuth: [] }],
-        response: { 200: quoteHistoryResponse },
+        response: { 200: quoteHistoryResponse, ...problemResponses(401) },
       },
     },
     async (request, reply) => {
