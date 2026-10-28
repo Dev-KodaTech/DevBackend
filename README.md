@@ -17,9 +17,70 @@ de design estão em [`specs/001-bitcoin-investment-api/`](specs/001-bitcoin-inve
 
 ## Pré-requisitos
 
-- Docker Engine 24+ com Docker Compose v2
+- Docker Engine 24+ com os plugins Docker Compose v2 (`docker compose`, não o antigo
+  `docker-compose`) e Buildx
+- `git`, `curl`, `jq` e `openssl` (usados nos comandos abaixo)
 - Para desenvolvimento e testes fora do container: Node.js 24 LTS e pnpm 10
 - Saída HTTPS para `www.mercadobitcoin.net` (cotação real)
+
+No Linux, siga o [passo a passo](#executando-no-linux-passo-a-passo) abaixo.
+
+## Executando no Linux (passo a passo)
+
+Testado em distribuições com `apt` (Ubuntu 22.04+/Debian 12+); em Fedora/RHEL troque `apt` por
+`dnf`.
+
+1. Instale o Docker Engine pelo repositório oficial, seguindo o
+   [guia da sua distribuição](https://docs.docker.com/engine/install/). Os pacotes do Ubuntu
+   (`docker.io`, `docker-compose`) costumam não trazer o Compose v2 nem o Buildx, que o build
+   da imagem exige. Pelo repositório da Docker:
+
+   ```bash
+   sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+   ```
+
+2. Inicie o serviço e permita usar o Docker sem `sudo`. Depois do `usermod`, saia e entre de
+   novo na sessão (ou rode `newgrp docker`):
+
+   ```bash
+   sudo systemctl enable --now docker
+   sudo usermod -aG docker "$USER"
+   docker version && docker compose version && docker buildx version
+   ```
+
+3. Instale as ferramentas auxiliares:
+
+   ```bash
+   sudo apt install -y git curl jq openssl
+   ```
+
+4. Clone o repositório e crie o `.env` com um `JWT_SECRET` aleatório:
+
+   ```bash
+   git clone <url-do-repositório> bitcoins && cd bitcoins
+   cp .env.example .env
+   sed -i "s|^JWT_SECRET=.*|JWT_SECRET=$(openssl rand -base64 48)|" .env
+   ```
+
+   Os demais valores já funcionam com o mailpit local; veja [Configuração](#configuração)
+   para usar Brevo ou liberar CORS.
+
+5. Suba o ambiente e confira:
+
+   ```bash
+   docker compose up -d --build --wait
+   docker compose ps                  # migrate: exited (0); os demais: healthy
+   curl -s localhost:3000/health      # {"status":"ok"}
+   ```
+
+   API em <http://localhost:3000>, Swagger em <http://localhost:3000/docs> e e-mails em
+   <http://localhost:8025>. Rode o [exemplo rápido](#endpoints) para criar uma conta e operar.
+
+6. Para desligar: `docker compose down` (com `-v` apaga também os dados).
+
+Se as portas `3000` ou `8025` já estiverem em uso, `docker compose up` falha com
+`address already in use`; libere-as ou troque o lado esquerdo do mapeamento em
+[`docker-compose.yml`](docker-compose.yml).
 
 ## Configuração
 
@@ -133,8 +194,32 @@ pnpm test:integration    # sobe PostgreSQL e Redis com Testcontainers (Docker em
 pnpm test                # tudo
 ```
 
-Para rodar a API e o worker fora do container (com `postgres`, `redis` e `mailpit` do compose
-e o `.env` apontando para `localhost`): `pnpm dev:api` e `pnpm dev:worker`.
+No Linux, instale Node.js 24 com [nvm](https://github.com/nvm-sh/nvm) (`nvm install 24`) e
+ative o pnpm com `corepack enable && corepack prepare pnpm@10 --activate`. O Testcontainers
+usa o socket do Docker, então o usuário precisa estar no grupo `docker` (passo 2 acima); com
+Docker rootless, exporte `DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock` antes dos testes.
+
+### API e worker fora do container
+
+[`docker-compose.dev.yml`](docker-compose.dev.yml) publica PostgreSQL (`5432`), Redis (`6379`)
+e o SMTP do mailpit (`1025`) em `127.0.0.1`. A aplicação não lê o `.env` sozinha: as variáveis
+precisam estar no ambiente do processo. Por isso use um `.env.local` com os endereços do host:
+
+```bash
+DEV='-f docker-compose.yml -f docker-compose.dev.yml'
+docker compose $DEV up -d --wait postgres redis mailpit
+docker compose $DEV up migrate     # aplica as migrations e termina
+
+sed -e 's|@postgres:|@localhost:|' -e 's|//redis:|//localhost:|' \
+  -e 's|^SMTP_HOST=.*|SMTP_HOST=localhost|' .env > .env.local
+
+pnpm install && pnpm prisma:generate
+(set -a; . ./.env.local; set +a; pnpm dev:api)      # em um terminal
+(set -a; . ./.env.local; set +a; pnpm dev:worker)   # em outro
+```
+
+Se a stack completa estiver rodando, pare antes os containers `api` e `worker`
+(`docker compose stop api worker`), que ocupam a porta `3000` e consomem as mesmas filas.
 
 A suíte de integração cobre os cenários de aceitação da spec, o contrato OpenAPI, isolamento
 entre contas, operações recusadas sem efeito, invariantes financeiros com `fast-check`

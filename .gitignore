@@ -10,6 +10,9 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+.claude
+.specify
+CLAUDE.md
 
 # Prisma Client gerado (pnpm prisma:generate)
 src/generated/

@@ -1,0 +1,15 @@
+# Publica PostgreSQL, Redis e o SMTP do mailpit em 127.0.0.1 para rodar API e worker fora do
+# container (pnpm dev:api / pnpm dev:worker). Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait postgres redis mailpit
+services:
+  postgres:
+    ports:
+      - '127.0.0.1:5432:5432'
+
+  redis:
+    ports:
+      - '127.0.0.1:6379:6379'
+
+  mailpit:
+    ports:
+      - '127.0.0.1:1025:1025'
