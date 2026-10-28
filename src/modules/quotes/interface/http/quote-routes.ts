@@ -3,10 +3,12 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
 import type { GetCurrentQuote } from '../../application/get-current-quote.js';
-import { currentQuoteResponse } from './quote-schemas.js';
+import type { GetQuoteHistory } from '../../application/get-quote-history.js';
+import { currentQuoteResponse, quoteHistoryResponse } from './quote-schemas.js';
 
 export type QuoteRoutesDependencies = {
   getCurrentQuote: GetCurrentQuote;
+  getQuoteHistory: GetQuoteHistory;
 };
 
 export function registerQuoteRoutes(app: FastifyInstance, deps: QuoteRoutesDependencies): void {
@@ -32,6 +34,31 @@ export function registerQuoteRoutes(app: FastifyInstance, deps: QuoteRoutesDepen
         buyPrice: buyPrice.toDecimalString(),
         sellPrice: sellPrice.toDecimalString(),
         quotedAt: quotedAt.toISOString(),
+      });
+    },
+  );
+
+  routes.get(
+    '/v1/quotes/history',
+    {
+      onRequest: app.authenticate,
+      schema: {
+        tags: ['quotes'],
+        summary: 'Histórico de cotação das últimas 24 h (slots de 10 min)',
+        security: [{ bearerAuth: [] }],
+        response: { 200: quoteHistoryResponse },
+      },
+    },
+    async (request, reply) => {
+      const result = await deps.getQuoteHistory.execute();
+      if (!result.isOk) return sendProblem(reply, request, result.error);
+
+      return reply.send({
+        points: result.value.map((point) => ({
+          slotAt: point.slotAt.toISOString(),
+          buyPrice: point.buyPrice.toDecimalString(),
+          sellPrice: point.sellPrice.toDecimalString(),
+        })),
       });
     },
   );

@@ -29,7 +29,9 @@ import { PrismaVolumeReader } from '../modules/investments/infrastructure/prisma
 import { registerInvestmentRoutes } from '../modules/investments/interface/http/investment-routes.js';
 import type { NotificationQueue } from '../modules/notifications/application/notification-queue.js';
 import { GetCurrentQuote } from '../modules/quotes/application/get-current-quote.js';
+import { GetQuoteHistory } from '../modules/quotes/application/get-quote-history.js';
 import type { QuoteProvider } from '../modules/quotes/application/quote-provider.js';
+import { PrismaQuoteSnapshotRepository } from '../modules/quotes/infrastructure/prisma-quote-snapshot-repository.js';
 import { RedisQuoteCache } from '../modules/quotes/infrastructure/redis-quote-cache.js';
 import { registerQuoteRoutes } from '../modules/quotes/interface/http/quote-routes.js';
 import { ListStatement } from '../modules/statement/application/list-statement.js';
@@ -125,9 +127,11 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
   );
   registerAuthenticate(app, new AuthenticateAccount(accounts));
   const financialUnitOfWork = new PrismaFinancialUnitOfWork(deps.prisma, deps.clock);
-  const getCurrentQuote = new GetCurrentQuote(
-    deps.quoteProvider,
-    new RedisQuoteCache(deps.redis),
+  const quoteCache = new RedisQuoteCache(deps.redis);
+  const getCurrentQuote = new GetCurrentQuote(deps.quoteProvider, quoteCache, deps.clock);
+  const getQuoteHistory = new GetQuoteHistory(
+    new PrismaQuoteSnapshotRepository(deps.prisma, deps.idGenerator, deps.clock),
+    quoteCache,
     deps.clock,
   );
 
@@ -155,7 +159,7 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
       ),
       getBalance: new GetBalance(new PrismaBalanceReader(deps.prisma)),
     });
-    registerQuoteRoutes(scope, { getCurrentQuote });
+    registerQuoteRoutes(scope, { getCurrentQuote, getQuoteHistory });
     registerInvestmentRoutes(scope, {
       purchaseBitcoin: new PurchaseBitcoin(
         getCurrentQuote,
