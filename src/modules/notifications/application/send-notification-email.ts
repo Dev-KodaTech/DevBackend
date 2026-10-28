@@ -4,6 +4,7 @@ import type { EmailSender } from './email-sender.js';
 import type { NotificationJob } from './notification-queue.js';
 import { depositConfirmation } from './templates/deposit-confirmation.js';
 import type { EmailContent } from './templates/email-content.js';
+import { purchaseConfirmation } from './templates/purchase-confirmation.js';
 
 export class SendNotificationEmail {
   constructor(private readonly emailSender: EmailSender) {}
@@ -24,8 +25,9 @@ function contentFor(job: NotificationJob): Result<EmailContent, Unexpected> {
   switch (job.name) {
     case 'deposit-confirmation':
       return ok(depositConfirmation(job.data));
-    // Templates de compra (US5) e resgate (US7) entram nas próximas fases.
     case 'purchase-confirmation':
+      return ok(purchaseConfirmation(job.data));
+    // O template de resgate (US7) entra em uma próxima fase.
     case 'redemption-confirmation':
       return err(unexpected(new Error(`Template ainda não implementado: ${job.name}`)));
     default:

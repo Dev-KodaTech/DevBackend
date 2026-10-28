@@ -9,6 +9,7 @@ import type {
   FinancialTransaction,
   FinancialUnitOfWork,
 } from '../../application/financial-unit-of-work.js';
+import type { Investment } from '../../../modules/investments/domain/investment.js';
 import type { LedgerEntry } from '../../domain/ledger-entry.js';
 import { Money } from '../../domain/money.js';
 import { err, type Err, type Result } from '../../domain/result.js';
@@ -60,6 +61,15 @@ export class PrismaFinancialUnitOfWork implements FinancialUnitOfWork {
             appendLedgerEntry: async (entry) => {
               await tx.ledgerEntry.create({ data: toLedgerRow(entry) });
             },
+            nextFifoSequence: async () => {
+              const [sequence] = await tx.$queryRaw<{ value: bigint }[]>`
+                SELECT nextval('investment_fifo_seq') AS value`;
+              if (sequence === undefined) throw new Error('investment_fifo_seq sem valor');
+              return sequence.value;
+            },
+            createInvestment: async (investment) => {
+              await tx.investment.create({ data: toInvestmentRow(investment, this.clock.now()) });
+            },
           });
 
           if (!result.isOk) throw new Rollback(result);
@@ -73,6 +83,26 @@ export class PrismaFinancialUnitOfWork implements FinancialUnitOfWork {
       return err(persistenceFailure());
     }
   }
+}
+
+function toInvestmentRow(
+  investment: Investment,
+  createdAt: Date,
+): Prisma.InvestmentUncheckedCreateInput {
+  return {
+    id: investment.id,
+    accountId: investment.accountId,
+    fifoSequence: investment.fifoSequence,
+    purchasedAt: investment.purchasedAt,
+    investedCents: investment.invested.cents,
+    purchasePriceCents: investment.purchasePrice.centsPerBtc,
+    sats: investment.sats.sats,
+    status: investment.status,
+    origin: investment.origin,
+    sourceInvestmentId: investment.sourceInvestmentId,
+    closedAt: investment.closedAt,
+    createdAt,
+  };
 }
 
 function toLedgerRow(entry: LedgerEntry): Prisma.LedgerEntryUncheckedCreateInput {
