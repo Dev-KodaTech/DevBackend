@@ -30,6 +30,9 @@ import { GetCurrentQuote } from '../modules/quotes/application/get-current-quote
 import type { QuoteProvider } from '../modules/quotes/application/quote-provider.js';
 import { RedisQuoteCache } from '../modules/quotes/infrastructure/redis-quote-cache.js';
 import { registerQuoteRoutes } from '../modules/quotes/interface/http/quote-routes.js';
+import { ListStatement } from '../modules/statement/application/list-statement.js';
+import { PrismaStatementReader } from '../modules/statement/infrastructure/prisma-statement-reader.js';
+import { registerStatementRoutes } from '../modules/statement/interface/http/statement-routes.js';
 import { Deposit } from '../modules/wallet/application/deposit.js';
 import { GetBalance } from '../modules/wallet/application/get-balance.js';
 import { PrismaBalanceReader } from '../modules/wallet/infrastructure/prisma-balance-reader.js';
@@ -169,6 +172,9 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
         deps.idGenerator,
         app.log,
       ),
+    });
+    registerStatementRoutes(scope, {
+      listStatement: new ListStatement(new PrismaStatementReader(deps.prisma), deps.clock),
     });
     done();
   });
