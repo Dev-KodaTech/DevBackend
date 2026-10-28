@@ -21,6 +21,10 @@ import { JwtTokenIssuer } from '../modules/accounts/infrastructure/jwt-token-iss
 import { PrismaAccountRepository } from '../modules/accounts/infrastructure/prisma-account-repository.js';
 import { registerAccountRoutes } from '../modules/accounts/interface/http/account-routes.js';
 import type { NotificationQueue } from '../modules/notifications/application/notification-queue.js';
+import { GetCurrentQuote } from '../modules/quotes/application/get-current-quote.js';
+import type { QuoteProvider } from '../modules/quotes/application/quote-provider.js';
+import { RedisQuoteCache } from '../modules/quotes/infrastructure/redis-quote-cache.js';
+import { registerQuoteRoutes } from '../modules/quotes/interface/http/quote-routes.js';
 import { Deposit } from '../modules/wallet/application/deposit.js';
 import { GetBalance } from '../modules/wallet/application/get-balance.js';
 import { PrismaBalanceReader } from '../modules/wallet/infrastructure/prisma-balance-reader.js';
@@ -47,6 +51,7 @@ export type ApiDependencies = {
   clock: Clock;
   idGenerator: IdGenerator;
   notificationQueue: NotificationQueue;
+  quoteProvider: QuoteProvider;
 };
 
 /** Monta a API sem chamar `ready()` nem `listen()`. */
@@ -110,6 +115,11 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
   );
   registerAuthenticate(app, new AuthenticateAccount(accounts));
   const financialUnitOfWork = new PrismaFinancialUnitOfWork(deps.prisma, deps.clock);
+  const getCurrentQuote = new GetCurrentQuote(
+    deps.quoteProvider,
+    new RedisQuoteCache(deps.redis),
+    deps.clock,
+  );
 
   // Rotas em plugins para serem registradas depois do swagger (que coleta as rotas via onRoute).
   void app.register((scope, _options, done) => {
@@ -135,6 +145,7 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
       ),
       getBalance: new GetBalance(new PrismaBalanceReader(deps.prisma)),
     });
+    registerQuoteRoutes(scope, { getCurrentQuote });
     done();
   });
 
