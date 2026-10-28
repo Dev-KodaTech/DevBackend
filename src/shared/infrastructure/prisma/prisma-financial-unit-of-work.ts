@@ -10,6 +10,7 @@ import type {
   FinancialUnitOfWork,
 } from '../../application/financial-unit-of-work.js';
 import type { Investment } from '../../../modules/investments/domain/investment.js';
+import { toInvestment } from '../../../modules/investments/infrastructure/investment-row-mapper.js';
 import type { LedgerEntry } from '../../domain/ledger-entry.js';
 import { Money } from '../../domain/money.js';
 import { err, type Err, type Result } from '../../domain/result.js';
@@ -69,6 +70,28 @@ export class PrismaFinancialUnitOfWork implements FinancialUnitOfWork {
             },
             createInvestment: async (investment) => {
               await tx.investment.create({ data: toInvestmentRow(investment, this.clock.now()) });
+            },
+            // Lido depois do lock da conta: compras e resgates concorrentes da mesma conta são
+            // serializados, então nenhum lote é vendido duas vezes.
+            listActiveInvestments: async () => {
+              const rows = await tx.investment.findMany({
+                where: { accountId, status: 'ACTIVE' },
+                orderBy: { fifoSequence: 'asc' },
+              });
+              return rows.map((row) => {
+                const investment = toInvestment(row);
+                if (investment === null) throw new Error(`investimento inválido: ${row.id}`);
+                return investment;
+              });
+            },
+            // Altera apenas status e closed_at. Deve vir antes da criação do reinvestimento, que
+            // reutiliza a fifo_sequence (índice único parcial investments_active_fifo_uq).
+            closeInvestment: async (id, closedAt) => {
+              const { count } = await tx.investment.updateMany({
+                where: { id, accountId, status: 'ACTIVE' },
+                data: { status: 'CLOSED', closedAt },
+              });
+              if (count !== 1) throw new Error(`investimento ativo não encontrado: ${id}`);
             },
           });
 

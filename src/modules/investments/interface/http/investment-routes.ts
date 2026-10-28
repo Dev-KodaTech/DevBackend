@@ -4,11 +4,19 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { sendProblem } from '../../../../shared/interface/http/problem-details.js';
 import type { ListPositions } from '../../application/list-positions.js';
 import type { PurchaseBitcoin } from '../../application/purchase-bitcoin.js';
-import { positionsResponse, purchaseBody, purchaseResponse } from './investment-schemas.js';
+import type { RedeemBitcoin } from '../../application/redeem-bitcoin.js';
+import {
+  positionsResponse,
+  purchaseBody,
+  purchaseResponse,
+  redemptionBody,
+  redemptionResponse,
+} from './investment-schemas.js';
 
 export type InvestmentRoutesDependencies = {
   purchaseBitcoin: PurchaseBitcoin;
   listPositions: ListPositions;
+  redeemBitcoin: RedeemBitcoin;
 };
 
 export function registerInvestmentRoutes(
@@ -45,6 +53,49 @@ export function registerInvestmentRoutes(
         price: price.toDecimalString(),
         purchasedAt: purchasedAt.toISOString(),
         balance: balance.toDecimalString(),
+      });
+    },
+  );
+
+  routes.post(
+    '/v1/redemptions',
+    {
+      onRequest: app.authenticate,
+      schema: {
+        tags: ['investments'],
+        summary: 'Resgate em reais com liquidação FIFO pela cotação de compra',
+        security: [{ bearerAuth: [] }],
+        body: redemptionBody,
+        response: { 201: redemptionResponse },
+      },
+    },
+    async (request, reply) => {
+      const result = await deps.redeemBitcoin.execute({
+        accountId: request.accountId,
+        amount: request.body.amount,
+        requestId: request.id,
+      });
+      if (!result.isOk) return sendProblem(reply, request, result.error);
+
+      const redemption = result.value;
+      return reply.code(201).send({
+        redemptionId: redemption.redemptionId,
+        amountRedeemed: redemption.amountRedeemed.toDecimalString(),
+        btcSold: redemption.btcSold.toDecimalString(),
+        price: redemption.price.toDecimalString(),
+        occurredAt: redemption.occurredAt.toISOString(),
+        balance: redemption.balance.toDecimalString(),
+        closedInvestmentIds: [...redemption.closedInvestmentIds],
+        reinvestment:
+          redemption.reinvestment === null
+            ? null
+            : {
+                investmentId: redemption.reinvestment.investmentId,
+                btcAmount: redemption.reinvestment.btcAmount.toDecimalString(),
+                amountInvested: redemption.reinvestment.amountInvested.toDecimalString(),
+                price: redemption.reinvestment.price.toDecimalString(),
+                purchasedAt: redemption.reinvestment.purchasedAt.toISOString(),
+              },
       });
     },
   );

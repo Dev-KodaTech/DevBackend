@@ -36,3 +36,25 @@ export const positionsResponse = z.object({
     quotedAt: z.iso.datetime(),
   }),
 });
+
+export const redemptionBody = z.object({ amount: moneyString });
+
+export const redemptionResponse = z.object({
+  redemptionId: z.uuid(),
+  amountRedeemed: z.string().meta({ example: '200.00' }),
+  btcSold: z.string().meta({ example: '0.00040000' }),
+  price: z.string().meta({ example: '500000.00', description: 'Cotação de compra usada.' }),
+  occurredAt: z.iso.datetime(),
+  balance: z.string().meta({ example: '800.00' }),
+  closedInvestmentIds: z.array(z.uuid()),
+  reinvestment: z
+    .object({
+      investmentId: z.uuid(),
+      btcAmount: z.string().meta({ example: '0.00060000' }),
+      amountInvested: z.string().meta({ example: '240.00' }),
+      price: z.string().meta({ example: '400000.00', description: 'Cotação original herdada.' }),
+      purchasedAt: z.iso.datetime(),
+    })
+    .nullable()
+    .meta({ description: '`null` quando não houve liquidação parcial.' }),
+});

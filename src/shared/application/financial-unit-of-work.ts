@@ -19,6 +19,10 @@ export interface FinancialTransaction {
   /** Próximo valor da sequence `investment_fifo_seq` (posição FIFO da compra). */
   nextFifoSequence(): Promise<bigint>;
   createInvestment(investment: Investment): Promise<void>;
+  /** Investimentos ativos da conta travada, ordenados por `fifoSequence` ASC. */
+  listActiveInvestments(): Promise<Investment[]>;
+  /** Encerra o investimento (`status = CLOSED`, `closedAt`); chamar antes de criar o reinvestimento. */
+  closeInvestment(id: string, closedAt: Date): Promise<void>;
 }
 
 export interface FinancialUnitOfWork {

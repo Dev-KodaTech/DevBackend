@@ -1,6 +1,7 @@
-import type { BitcoinAmount } from '../../../shared/domain/bitcoin-amount.js';
+import { SATS_PER_BTC, type BitcoinAmount } from '../../../shared/domain/bitcoin-amount.js';
 import { invalidAmount, type InvalidAmount } from '../../../shared/domain/domain-error.js';
-import type { Money } from '../../../shared/domain/money.js';
+import { divideFloor } from '../../../shared/domain/integer-math.js';
+import { Money } from '../../../shared/domain/money.js';
 import type { BtcPrice } from '../../../shared/domain/quote.js';
 import { err, ok, type Result } from '../../../shared/domain/result.js';
 
@@ -45,4 +46,38 @@ export function createPurchaseInvestment(
     sourceInvestmentId: null,
     closedAt: null,
   });
+}
+
+/**
+ * Residual de uma liquidação parcial (FR-029): herda cotação, data de compra e posição FIFO do
+ * investimento de origem; `invested = (residual × purchasePrice) ÷↓ SATS`, podendo ser zero.
+ */
+export function createReinvestment(
+  id: string,
+  source: Investment,
+  residual: BitcoinAmount,
+): Result<Investment, InvalidAmount> {
+  if (residual.isZero()) return err(invalidAmount());
+  const invested = Money.fromCents(
+    divideFloor(residual.sats * source.purchasePrice.centsPerBtc, SATS_PER_BTC),
+  );
+  if (!invested.isOk) return invested;
+
+  return ok({
+    id,
+    accountId: source.accountId,
+    fifoSequence: source.fifoSequence,
+    purchasedAt: source.purchasedAt,
+    invested: invested.value,
+    purchasePrice: source.purchasePrice,
+    sats: residual,
+    status: 'ACTIVE',
+    origin: 'REINVESTMENT',
+    sourceInvestmentId: source.id,
+    closedAt: null,
+  });
+}
+
+export function closeInvestment(investment: Investment, closedAt: Date): Investment {
+  return { ...investment, status: 'CLOSED', closedAt };
 }
