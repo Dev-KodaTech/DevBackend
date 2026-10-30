@@ -1,0 +1,9 @@
+dist
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+
+# Gerados por ferramentas (msw init e pnpm contract:sync, que já normaliza o JSON)
+tests/public/mockServiceWorker.js
+tests/contract/openapi-001.json

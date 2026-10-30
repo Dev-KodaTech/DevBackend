@@ -1,0 +1,9 @@
+# E2E do cliente web atrás do nginx real (specs/002-frontend-web/research.md §14 e §16):
+# sobe só o `web`, sem API, servindo o build local de web/dist. A API é simulada no
+# navegador pelo MSW (@msw/playwright). Uso (feito pelo webServer do Playwright):
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --wait web
+services:
+  web:
+    depends_on: !reset []
+    volumes:
+      - ./web/dist:/usr/share/nginx/html:ro

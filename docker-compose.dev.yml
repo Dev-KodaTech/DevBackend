@@ -1,6 +1,7 @@
 # Publica PostgreSQL, Redis e o SMTP do mailpit em 127.0.0.1 para rodar API e worker fora do
 # container (pnpm dev:api / pnpm dev:worker). Uso:
 #   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait postgres redis mailpit
+# Com a API em container, ela fica em 127.0.0.1:3000 para o proxy do Vite (web/, pnpm dev).
 services:
   postgres:
     ports:
@@ -13,3 +14,7 @@ services:
   mailpit:
     ports:
       - '127.0.0.1:1025:1025'
+
+  api:
+    ports:
+      - '127.0.0.1:3000:3000'

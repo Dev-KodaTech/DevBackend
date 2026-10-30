@@ -16,3 +16,6 @@ scripts
 Dockerfile
 .dockerignore
 docker-compose.yml
+
+# Cliente web: pacote e imagem próprios (web/Dockerfile)
+web
