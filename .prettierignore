@@ -4,6 +4,9 @@ pnpm-lock.yaml
 prisma/migrations
 src/generated
 
+# Cliente web: pacote independente com Prettier próprio (web/.prettierrc)
+web
+
 # Documentos gerados pelo Spec Kit
 .specify
 .claude

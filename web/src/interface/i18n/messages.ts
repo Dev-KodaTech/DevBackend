@@ -1,0 +1,104 @@
+// Textos da interface em pt-BR, centralizados (Engineering Standards › Localização).
+// Interpolações são funções tipadas; nenhum texto inclui detalhe técnico da API.
+
+export const APP_NAME = 'Bitcoins';
+
+export const screenTitles = {
+  login: 'Entrar',
+  register: 'Criar conta',
+  dashboard: 'Dashboard',
+  deposit: 'Depósito',
+  buy: 'Compra',
+  sell: 'Venda',
+  positions: 'Posição',
+  statement: 'Extrato',
+  market: 'Mercado',
+  notFound: 'Página não encontrada',
+  routeError: 'Algo deu errado',
+} as const;
+
+export const navigation = {
+  label: 'Principal',
+  menu: 'Menu',
+  skipToContent: 'Ir para o conteúdo',
+  items: [
+    { to: '/', label: screenTitles.dashboard },
+    { to: '/deposito', label: screenTitles.deposit },
+    { to: '/compra', label: screenTitles.buy },
+    { to: '/venda', label: screenTitles.sell },
+    { to: '/posicao', label: screenTitles.positions },
+    { to: '/extrato', label: screenTitles.statement },
+    { to: '/mercado', label: screenTitles.market },
+  ],
+} as const;
+
+export const fields = {
+  name: 'Nome',
+  email: 'E-mail',
+  password: 'Senha',
+  passwordConfirmation: 'Confirme a senha',
+  amount: 'Valor (R$)',
+  from: 'Data inicial',
+  to: 'Data final',
+} as const;
+
+export const actions = {
+  login: 'Entrar',
+  register: 'Criar conta',
+  confirm: 'Confirmar',
+  cancel: 'Cancelar',
+  logout: 'Sair',
+  refreshNow: 'Atualizar agora',
+  retry: 'Tentar de novo',
+  retryBlock: (blockName: string) => `Tentar de novo: ${blockName}`,
+  showTable: 'Ver como tabela',
+  showChart: 'Ver como gráfico',
+  applyFilter: 'Aplicar filtro',
+  reload: 'Recarregar',
+  goToLogin: 'Ir para o login',
+  goToDashboard: 'Ir para o Dashboard',
+} as const;
+
+export const notices = {
+  simulatedDeposit: 'Depósito simulado: nenhum dinheiro real é movimentado',
+  estimateNotBinding: 'Estimativa, não vinculante',
+  buyUsesConfirmationQuote:
+    'A compra usará a cotação do momento da confirmação; o resultado pode diferir levemente',
+  sellExplanation:
+    'A venda resgata primeiro os investimentos mais antigos. Se o valor pedido cobrir só parte de um investimento, ele é vendido por inteiro e o restante é reinvestido automaticamente com a cotação original.',
+  spreadExplanation:
+    'A cotação de compra (usada para calcular o valor atual dos seus investimentos) é menor que a cotação de venda (usada nas suas compras). Essa diferença, o spread, faz o valor atual começar abaixo do valor investido.',
+  confirmationEmail: 'Um e-mail de confirmação será enviado',
+  derivedFromPosition: 'derivado da posição atual',
+} as const;
+
+export const states = {
+  loading: 'carregando',
+  loadingBlock: (blockName: string) => `Carregando ${blockName}`,
+  stale: 'desatualizada',
+  staleAt: (time: string) => `desatualizada (${time})`,
+  unavailable: 'indisponível',
+  up: 'alta',
+  down: 'queda',
+  flat: 'estável',
+  notApplicable: 'não se aplica',
+  gapBetween: (from: string, to: string) => `Sem registro entre ${from} e ${to}`,
+  noEntries90Days: 'Nenhuma movimentação nos últimos 90 dias',
+  noInvestments: 'Você ainda não tem investimentos',
+  noHistory: 'Nenhum registro nas últimas 24 horas',
+} as const;
+
+export const sessionReasons = {
+  expired: 'Sua sessão expirou. Entre novamente para continuar.',
+  'expired-during-operation':
+    'Sua sessão expirou durante uma operação. Entre novamente para continuar.',
+  'account-created': 'Conta criada. Entre para continuar.',
+} as const;
+
+export const verifyOperation = 'Confira saldo e extrato antes de tentar de novo';
+
+export const errorScreens = {
+  notFoundMessage: 'Não encontramos a página que você procurou.',
+  routeErrorMessage: 'Não foi possível exibir esta tela agora. Tente de novo em instantes.',
+  rootErrorMessage: 'Não foi possível carregar a aplicação. Recarregue a página ou volte ao login.',
+} as const;

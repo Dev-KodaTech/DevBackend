@@ -38,6 +38,8 @@ export default tseslint.config(
       'prisma/migrations/',
       'src/generated/',
       '**/*.min.js',
+      // Cliente web: pacote independente com lint próprio (web/eslint.config.js)
+      'web/',
     ],
   },
   eslint.configs.recommended,

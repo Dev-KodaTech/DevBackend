@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens do design system (research.md §4). Contraste WCAG 2.2 AA verificado sobre
+ * --color-background (#fff) e --color-surface (#f8fafc):
+ *   texto normal ≥ 4,5:1 — foreground 17,1:1; muted 7,2:1; up 4,8:1; down/danger 6,2:1;
+ *                          current 6,4:1; stale 4,7:1; primary 4,9:1; texto sobre primary 5,2:1
+ *   componentes ≥ 3:1    — border 4,5:1; anel de foco 6,4:1
+ * Estados semânticos sempre acompanhados de texto ou ícone com rótulo, nunca só cor.
+ * Nenhum estilo inline: toda estilização passa por estas variáveis e utilitários do Tailwind.
+ */
+@theme {
+  --breakpoint-md: 48rem; /* 768 px */
+
+  --color-background: #ffffff;
+  --color-surface: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-muted: #475569;
+  --color-border: #64748b;
+  --color-divider: #e2e8f0; /* decorativo; nunca a única fronteira de um controle */
+
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
+  --color-on-primary: #ffffff;
+
+  --color-up: #15803d;
+  --color-down: #b91c1c;
+  --color-flat: #475569;
+  --color-current: #1d4ed8;
+  --color-stale: #a16207;
+  --color-danger: #b91c1c;
+
+  --color-focus-ring: #1d4ed8;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+
+  --spacing: 0.25rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+@layer base {
+  html {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus-ring;
+  }
+}
