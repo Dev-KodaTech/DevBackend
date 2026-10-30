@@ -27,7 +27,7 @@ const renderAuthenticated = async (initialPath = '/') => {
   const result = await renderWithProviders(null, { session: SESSION, initialPath });
   cleanups.push(result.app.sessionController.subscribeToOtherTabs());
   await expect.element(result.screen.getByRole('button', { name: 'Sair' })).toBeVisible();
-  result.app.queryClient.setQueryData(queryKeys.balance, { balance: 'dado da conta' });
+  result.app.queryClient.setQueryData(queryKeys.balance, { balance: { cents: 99_999n } });
   return result;
 };
 

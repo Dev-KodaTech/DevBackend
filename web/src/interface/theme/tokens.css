@@ -62,4 +62,9 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-focus-ring;
   }
+
+  /* Regra que o usePress do React Aria injetaria inline (bloqueada pela CSP); ver index.html. */
+  [data-react-aria-pressable] {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
 }

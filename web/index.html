@@ -5,6 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bitcoins</title>
+    <!--
+      O usePress do React Aria injeta um <style> com este id, bloqueado pela CSP style-src 'self'.
+      A regra equivalente vive em src/interface/theme/tokens.css; este marcador faz a biblioteca
+      encontrar o id e pular a injeção.
+    -->
+    <template id="react-aria-pressable-style"></template>
   </head>
   <body>
     <div id="root"></div>

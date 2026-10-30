@@ -47,7 +47,7 @@ describe('expiração da sessão', () => {
       initialPath: '/extrato',
     });
     await expect.element(screen.getByRole('heading', { level: 1, name: 'Extrato' })).toBeVisible();
-    app.queryClient.setQueryData(queryKeys.balance, { balance: 'qualquer' });
+    app.queryClient.setQueryData(queryKeys.balance, { balance: { cents: 99_999n } });
 
     await vi.advanceTimersByTimeAsync(9_000);
     expect(app.router.state.location.pathname).toBe('/extrato');
@@ -142,7 +142,7 @@ describe('expiração da sessão', () => {
     await expect.poll(() => app.router.state.location.pathname).toBe('/deposito');
     expect(app.router.state.location.search).toEqual({ notice: 'verify-operation' });
     await expect
-      .element(screen.getByRole('status'))
+      .element(screen.getByRole('main').getByRole('status'))
       .toHaveTextContent('Confira saldo e extrato antes de tentar de novo');
     expect(countRequests('POST /v1/deposits')).toBe(1);
   });

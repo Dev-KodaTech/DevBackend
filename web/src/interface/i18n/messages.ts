@@ -88,6 +88,14 @@ export const states = {
   noHistory: 'Nenhum registro nas últimas 24 horas',
 } as const;
 
+export const balanceIndicator = {
+  label: 'Saldo disponível',
+  blockName: 'saldo',
+  stale: 'desatualizado',
+  lastKnown: (value: string) => `(último: ${value})`,
+  unavailable: 'Não foi possível consultar o saldo',
+} as const;
+
 export const sessionReasons = {
   expired: 'Sua sessão expirou. Entre novamente para continuar.',
   'expired-during-operation':
