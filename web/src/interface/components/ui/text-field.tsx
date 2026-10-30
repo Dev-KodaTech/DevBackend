@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import {
   FieldError,
   Input,
@@ -15,6 +15,8 @@ export interface TextFieldProps extends Omit<AriaTextFieldProps, 'className' | '
   /** Mensagem de erro já em pt-BR; marca o campo como inválido. */
   readonly errorMessage?: string | undefined;
   readonly className?: string;
+  /** Permite ao formulário focar o primeiro campo inválido. */
+  readonly inputRef?: Ref<HTMLInputElement>;
 }
 
 export const INPUT_CLASSES = cx(
@@ -29,6 +31,7 @@ export function TextField({
   description,
   errorMessage,
   className,
+  inputRef,
   ...props
 }: TextFieldProps) {
   return (
@@ -38,7 +41,7 @@ export function TextField({
       className={cx('flex flex-col gap-1', className)}
     >
       <Label className="text-sm font-medium text-foreground">{label}</Label>
-      <Input className={INPUT_CLASSES} />
+      <Input ref={inputRef} className={INPUT_CLASSES} />
       {description !== undefined && (
         <Text slot="description" className="text-sm text-muted">
           {description}

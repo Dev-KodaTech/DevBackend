@@ -1,10 +1,14 @@
 import { createRoute, Outlet } from '@tanstack/react-router';
 import { AppShell } from '../../components/layout/app-shell';
 import { RouteErrorScreen } from '../../screens/route-error/route-error-screen';
+import { useSessionExpiry } from '../../session/use-session-expiry';
 import { requireSession } from '../guards';
 import { rootRoute } from './root';
 
+// Diálogos e demais estados de UI vivem abaixo deste layout: ao expirar a sessão, a ida ao
+// Login desmonta tudo e nenhum diálogo sobrevive.
 function AuthenticatedLayout() {
+  useSessionExpiry();
   return (
     <AppShell>
       <Outlet />

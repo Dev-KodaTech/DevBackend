@@ -5,7 +5,8 @@ import { PROTECTED_PATHS } from './protected-paths';
 // erro; chaves desconhecidas são descartadas.
 
 export const loginSearch = z.object({
-  redirect: z.enum(PROTECTED_PATHS).default('/').catch('/'),
+  // Ausente fica ausente (a URL de "Sair" não ganha `?redirect=/`); quem lê usa `?? '/'`.
+  redirect: z.enum(PROTECTED_PATHS).optional().catch('/'),
   reason: z
     .enum(['expired', 'expired-during-operation', 'account-created'])
     .optional()

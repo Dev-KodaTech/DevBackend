@@ -102,3 +102,18 @@ export const errorScreens = {
   routeErrorMessage: 'Não foi possível exibir esta tela agora. Tente de novo em instantes.',
   rootErrorMessage: 'Não foi possível carregar a aplicação. Recarregue a página ou volte ao login.',
 } as const;
+
+export const formErrors = {
+  nameRequired: 'Informe seu nome',
+  nameTooLong: 'O nome pode ter até 120 caracteres',
+  emailInvalid: 'Informe um e-mail válido',
+  passwordRequired: 'Informe sua senha',
+  passwordTooShort: 'A senha deve ter ao menos 8 caracteres',
+  passwordTooLong: 'A senha pode ter até 128 caracteres',
+  passwordMismatch: 'As senhas não conferem',
+} as const;
+
+export const authLinks = {
+  noAccount: 'Ainda não tem conta?',
+  hasAccount: 'Já tem conta?',
+} as const;

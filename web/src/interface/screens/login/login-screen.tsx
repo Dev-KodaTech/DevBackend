@@ -1,12 +1,92 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useForm } from 'react-hook-form';
+import type { LoginSession } from '../../../domain/models';
+import { useAppPorts, useSessionController } from '../../app-context';
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { screenTitles } from '../../i18n/messages';
+import { Alert, Button, Link } from '../../components/ui';
+import { messageFor } from '../../errors/api-error-messages';
+import { FormTextField } from '../../forms/form-text-field';
+import { loginSchema, type LoginValues } from '../../forms/login-schema';
+import { actions, authLinks, fields, screenTitles, sessionReasons } from '../../i18n/messages';
+import { toMutationFn } from '../../queries/result-bridge';
+import { OPERATION_PATHS, type ProtectedPath } from '../../router/protected-paths';
 
-// Esqueleto: o conteúdo é implementado na fase da user story correspondente.
+const isOperationPath = (path: ProtectedPath): boolean =>
+  (OPERATION_PATHS as readonly ProtectedPath[]).includes(path);
+
 export default function LoginScreen() {
   usePageTitle(screenTitles.login);
+  const search = useSearch({ from: '/login' });
+  const redirect = search.redirect ?? '/';
+  const { reason } = search;
+  const navigate = useNavigate();
+  const ports = useAppPorts();
+  const sessionController = useSessionController();
+
+  const { control, handleSubmit } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: '', password: '' },
+  });
+
+  const login = useMutation({
+    mutationFn: toMutationFn((values: LoginValues) => ports.auth.login(values)),
+    onSuccess: (session: LoginSession) => {
+      sessionController.login(session);
+      // Operação financeira interrompida pela expiração: a tela de destino pede conferência.
+      const notice =
+        reason === 'expired-during-operation' && isOperationPath(redirect)
+          ? ({ notice: 'verify-operation' } as const)
+          : {};
+      void navigate({ to: redirect, search: notice, replace: true });
+    },
+  });
+
   return (
     <main id="conteudo" tabIndex={-1} className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <h1 className="text-2xl font-semibold">{screenTitles.login}</h1>
+      {reason !== undefined && (
+        <Alert tone="info">
+          <p>{sessionReasons[reason]}</p>
+        </Alert>
+      )}
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          void handleSubmit((values) => {
+            login.mutate(values);
+          })(event);
+        }}
+      >
+        <FormTextField
+          control={control}
+          name="email"
+          label={fields.email}
+          type="email"
+          autoComplete="email"
+        />
+        <FormTextField
+          control={control}
+          name="password"
+          label={fields.password}
+          type="password"
+          autoComplete="current-password"
+        />
+        {/* Credenciais inválidas: mensagem única, sem indicar qual campo errou (FR-006). */}
+        {login.error !== null && (
+          <Alert tone="error">
+            <p>{messageFor(login.error)}</p>
+          </Alert>
+        )}
+        <Button type="submit" isDisabled={login.isPending} className="self-start">
+          {actions.login}
+        </Button>
+      </form>
+      <p>
+        {authLinks.noAccount} <Link to="/cadastro">{actions.register}</Link>
+      </p>
     </main>
   );
 }

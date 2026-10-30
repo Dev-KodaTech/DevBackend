@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { SessionBroadcast, SessionStorage } from '../../application/ports';
 import type { LoginSession } from '../../domain/models';
-import { computeExpiresAt, isExpired } from '../../domain/session-expiry';
+import { computeExpiresAt, isExpired, remainingMs } from '../../domain/session-expiry';
 import { pathnameOf, type ProtectedPath } from '../router/protected-paths';
 import type { SessionStore } from './session-store';
 
@@ -36,6 +36,10 @@ export interface SessionControllerDeps {
 export interface SessionController {
   /** Sessão presente e dentro do prazo (checagem pura, sem efeitos). */
   isActive(): boolean;
+  /** Tempo até a expiração; `null` sem sessão. */
+  msUntilExpiry(): number | null;
+  /** Avisa a cada início ou fim de sessão (ex.: para reagendar o timer de expiração). */
+  onChange(listener: () => void): () => void;
   login(session: LoginSession): void;
   logout(): void;
   expire(reason: ExpiryReason): void;
@@ -93,6 +97,15 @@ export const createSessionController = ({
 
   return {
     isActive,
+
+    msUntilExpiry() {
+      const { expiresAt } = store.getState();
+      return expiresAt === null ? null : remainingMs(expiresAt, now());
+    },
+
+    onChange(listener) {
+      return store.subscribe(listener);
+    },
 
     login({ token, expiresInSeconds }) {
       const session = { token, expiresAt: computeExpiresAt(now(), expiresInSeconds) };
