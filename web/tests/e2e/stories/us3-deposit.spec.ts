@@ -97,7 +97,10 @@ test.describe('US3 — Depósito', { tag: '@us3' }, () => {
     await confirmButton(page).click();
 
     await expect(page).toHaveURL(/\/login\?.*reason=expired-during-operation/, { timeout: 6_000 });
-    await expect(page.getByRole('status')).toHaveText(
+    // A URL muda antes de a tela de Login montar (rota lazy): sincroniza pelo título e
+    // procura o aviso só no conteúdo, nunca nos `status` da tela anterior.
+    await expect(page.getByRole('heading', { level: 1, name: 'Entrar' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText(
       'Sua sessão expirou durante uma operação. Entre novamente para continuar.',
     );
     await loginViaUi(page, CREDENTIALS);

@@ -56,7 +56,10 @@ test.describe('US1 — cadastro, login e sessão', { tag: '@us1' }, () => {
 
     await expect(page).toHaveURL(/\/login\?.*reason=expired/, { timeout: 5_000 });
     expect(new URL(page.url()).searchParams.get('redirect')).toBe('/extrato');
-    await expect(page.getByRole('status')).toHaveText(
+    // A URL muda antes de a tela de Login montar (rota lazy): sincroniza pelo título e
+    // procura o aviso só no conteúdo, nunca nos `status` da tela anterior.
+    await expect(page.getByRole('heading', { level: 1, name: 'Entrar' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('status')).toHaveText(
       'Sua sessão expirou. Entre novamente para continuar.',
     );
 
