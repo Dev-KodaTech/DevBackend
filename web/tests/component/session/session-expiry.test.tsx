@@ -142,8 +142,13 @@ describe('expiração da sessão', () => {
     await expect.poll(() => app.router.state.location.pathname).toBe('/deposito');
     expect(app.router.state.location.search).toEqual({ notice: 'verify-operation' });
     await expect
-      .element(screen.getByRole('main').getByRole('status'))
-      .toHaveTextContent('Confira saldo e extrato antes de tentar de novo');
+      .element(
+        screen
+          .getByRole('main')
+          .getByRole('status')
+          .filter({ hasText: 'Confira saldo e extrato antes de tentar de novo' }),
+      )
+      .toBeVisible();
     expect(countRequests('POST /v1/deposits')).toBe(1);
   });
 
