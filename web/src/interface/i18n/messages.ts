@@ -151,6 +151,20 @@ export const dashboard = {
   },
 } as const;
 
+export const operationResult = {
+  newOperation: 'Nova operação',
+  checkBalance: 'Ver saldo no Dashboard',
+  checkStatement: 'Ver extrato',
+} as const;
+
+export const deposit = {
+  confirm: 'Confirmar depósito',
+  resultTitle: 'Depósito realizado',
+  amount: 'Valor depositado',
+  newBalance: 'Novo saldo',
+  occurredAt: 'Data e hora',
+} as const;
+
 export const balanceIndicator = {
   label: 'Saldo disponível',
   blockName: 'saldo',
@@ -182,6 +196,11 @@ export const formErrors = {
   passwordTooShort: 'A senha deve ter ao menos 8 caracteres',
   passwordTooLong: 'A senha pode ter até 128 caracteres',
   passwordMismatch: 'As senhas não conferem',
+  amountEmpty: 'Informe um valor',
+  amountTooManyDecimals: 'Use no máximo 2 casas decimais',
+  amountZero: 'Informe um valor maior que zero',
+  amountInvalidFormat: 'Use o formato 1.234,56',
+  amountTooLarge: 'Valor grande demais',
 } as const;
 
 export const authLinks = {
