@@ -86,6 +86,69 @@ export const states = {
   noEntries90Days: 'Nenhuma movimentação nos últimos 90 dias',
   noInvestments: 'Você ainda não tem investimentos',
   noHistory: 'Nenhum registro nas últimas 24 horas',
+  current: 'atual',
+} as const;
+
+/** Nomes de bloco usados em "Carregando {bloco}" e "Tentar de novo: {bloco}". */
+export const blockNames = {
+  positions: 'posição',
+  quote: 'cotação',
+  chart: 'gráfico',
+  dailyVolume: 'volume do dia',
+  recentEntries: 'últimas movimentações',
+} as const;
+
+export const entryTypes = {
+  DEPOSIT: 'Depósito',
+  PURCHASE: 'Compra',
+  REDEMPTION: 'Resgate',
+  REINVESTMENT: 'Reinvestimento',
+} as const;
+
+export const quotePanel = {
+  buyPrice: 'Cotação de compra',
+  sellPrice: 'Cotação de venda',
+  at: (time: string) => `às ${time}`,
+  onDate: (date: string) => `de ${date}`,
+} as const;
+
+export const dashboard = {
+  sections: {
+    summary: 'Resumo da carteira',
+    chart: 'Cotação nas últimas 24 horas',
+    dailyVolume: 'Volume do dia',
+    recentEntries: 'Últimas movimentações',
+  },
+  summary: {
+    balance: 'Saldo disponível',
+    totalInvested: 'Total investido',
+    currentGrossValue: 'Valor bruto atual',
+    result: 'Resultado',
+    variation: 'Variação total',
+    derivedAt: (time: string) => `${notices.derivedFromPosition} às ${time}`,
+    buyInvite: 'Comprar bitcoin',
+  },
+  chart: {
+    viewLabel: 'Exibição do histórico',
+    chartLabel: 'Gráfico das cotações de compra e de venda nas últimas 24 horas',
+    tableCaption: 'Cotações de compra e de venda nas últimas 24 horas',
+    time: 'Horário',
+    buy: 'Compra',
+    sell: 'Venda',
+    legendBuy: 'compra (linha contínua)',
+    legendSell: 'venda (linha tracejada)',
+    refresh: 'Atualizar histórico',
+    timeOnDate: (time: string, dayMonth: string) => `${time} de ${dayMonth}`,
+  },
+  dailyVolume: {
+    bought: (btc: string) => `${btc} comprados`,
+    sold: (btc: string) => `${btc} vendidos`,
+    on: (date: string) => `em ${date}`,
+  },
+  recentEntries: {
+    seeStatement: 'Ver extrato',
+    makeDeposit: 'Fazer um depósito',
+  },
 } as const;
 
 export const balanceIndicator = {

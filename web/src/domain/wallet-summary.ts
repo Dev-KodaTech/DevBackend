@@ -1,0 +1,39 @@
+import { divideFloor } from './integer-math';
+import type { Investment } from './models';
+import { addMoney, subtractMoney, ZERO_MONEY, type Money } from './money';
+
+export type Direction = 'up' | 'down' | 'flat';
+
+/** Resumo da carteira do Dashboard (data-model.md §3), derivado só da posição. */
+export interface WalletSummary {
+  readonly totalInvested: Money;
+  readonly currentGrossValue: Money;
+  readonly result: Money;
+  /** Pontos-base arredondados para −∞; `undefined` se nada foi investido. */
+  readonly variationBp: bigint | undefined;
+  readonly direction: Direction;
+}
+
+export const directionOf = (value: bigint): Direction =>
+  value > 0n ? 'up' : value < 0n ? 'down' : 'flat';
+
+/** Somas exatas em centavos; lista vazia → `null` (convite para comprar). */
+export const summarize = (investments: readonly Investment[]): WalletSummary | null => {
+  if (investments.length === 0) return null;
+  const totalInvested = investments.reduce((sum, i) => addMoney(sum, i.amountInvested), ZERO_MONEY);
+  const currentGrossValue = investments.reduce(
+    (sum, i) => addMoney(sum, i.currentGrossValue),
+    ZERO_MONEY,
+  );
+  const result = subtractMoney(currentGrossValue, totalInvested);
+  return {
+    totalInvested,
+    currentGrossValue,
+    result,
+    variationBp:
+      totalInvested.cents === 0n
+        ? undefined
+        : divideFloor(result.cents * 10_000n, totalInvested.cents),
+    direction: directionOf(result.cents),
+  };
+};
