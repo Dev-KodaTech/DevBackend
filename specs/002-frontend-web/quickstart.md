@@ -95,17 +95,23 @@ docker compose ps                        # web: healthy (porta 8080)
 A API da 001, como está, não confia no proxy (research.md §15): todas as requisições via `web`
 chegam com o IP do nginx e os limites de 120 req/min e 10 req/min (login/cadastro) seriam
 **compartilhados por todos os usuários**. A correção é feita antes, pelo fluxo de bugfix da
-001 (`TRUST_PROXY` = hops ou IP/CIDR do nginx, nunca `true`). Verifique antes de rodar o smoke:
+001 (`TRUST_PROXY` = IP/CIDR do nginx, nunca `true`; número de hops não funciona no Fastify 5,
+que o trata como "não confiar"). No compose, `TRUST_PROXY=10.203.0.10`, o IP fixo do `web` na
+rede `10.203.0.0/24` (`.specify/bugs/trust-proxy`). Verifique antes de rodar o smoke:
 
 ```bash
 grep -n TRUST_PROXY .env.example src/shared/infrastructure/config/env.ts   # variável existe
 docker compose exec api sh -c 'env | grep TRUST_PROXY'                       # definida no container
 # faça 2 requisições pelo nginx e confira a chave do rate limit pelo IP real do cliente:
-curl -s -o /dev/null http://localhost:8080/v1/balance; curl -s -o /dev/null http://localhost:8080/v1/balance
+# (requisições sem token a /v1/balance são recusadas antes do rate limit e não geram chave)
+for i in 1 2; do curl -s -o /dev/null -X POST -H 'content-type: application/json' \
+  -d '{"email":"x@example.com","password":"senha-errada"}' http://localhost:8080/v1/auth/login; done
 docker compose exec redis redis-cli --scan --pattern 'rate-limit:*'
 ```
 
-Esperado: a chave contém o IP da sua máquina na rede do Docker (ex.: `rate-limit:192.168.65.1`),
+Esperado: a chave contém o IP da sua máquina na rede do Docker (ex.:
+`rate-limit:POST/v1/auth/login-192.168.65.1`; a chave global de rotas autenticadas é
+`rate-limit:192.168.65.1`),
 **não** o IP do container `web`. Se o `TRUST_PROXY` não existir ou a chave for a do nginx, o
 smoke e a entrega **não devem prosseguir**. Não altere `RATE_LIMIT_*` para contornar.
 

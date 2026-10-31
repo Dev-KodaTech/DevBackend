@@ -68,6 +68,9 @@ services:
     environment:
       # Sobrescrevível pelo shell para o teste de carga: RATE_LIMIT_GLOBAL_PER_MINUTE=100000.
       RATE_LIMIT_GLOBAL_PER_MINUTE: ${RATE_LIMIT_GLOBAL_PER_MINUTE:-120}
+      # Confia no X-Forwarded-For só vindo do nginx (IP fixo do `web` abaixo): o rate limit passa
+      # a contar por IP real do cliente (.specify/bugs/trust-proxy).
+      TRUST_PROXY: 10.203.0.10
     # Sem porta publicada: o único caminho até a API é o nginx do serviço `web`
     # (pré-condição do trustProxy; specs/002-frontend-web/research.md §14 e §15).
     healthcheck:
@@ -96,6 +99,9 @@ services:
   web:
     build: ./web
     image: bitcoins-web:local
+    networks:
+      default:
+        ipv4_address: 10.203.0.10
     ports:
       - '8080:8080'
     restart: unless-stopped
@@ -111,3 +117,11 @@ services:
 volumes:
   postgres-data:
   redis-data:
+
+# Subnet fixa (fora do pool automático 172.17–31 do Docker) para o `web` ter IP conhecido e o
+# TRUST_PROXY da API confiar só nele.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.203.0.0/24

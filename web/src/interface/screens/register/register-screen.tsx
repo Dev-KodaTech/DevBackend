@@ -107,7 +107,11 @@ export default function RegisterScreen() {
         {apiError !== null && (
           <Alert tone="error">
             <p>{messageFor(apiError)}</p>
-            {apiErrorLink !== null && <Link to={apiErrorLink.to}>{apiErrorLink.label}</Link>}
+            {apiErrorLink !== null && (
+              <Link to={apiErrorLink.to} className="underline">
+                {apiErrorLink.label}
+              </Link>
+            )}
           </Alert>
         )}
         <Button
@@ -119,7 +123,10 @@ export default function RegisterScreen() {
         </Button>
       </form>
       <p>
-        {authLinks.hasAccount} <Link to="/login">{actions.login}</Link>
+        {authLinks.hasAccount}{' '}
+        <Link to="/login" className="underline">
+          {actions.login}
+        </Link>
       </p>
     </main>
   );

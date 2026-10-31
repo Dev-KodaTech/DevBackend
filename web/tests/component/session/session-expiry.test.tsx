@@ -49,7 +49,12 @@ describe('expiração da sessão', () => {
     await expect.element(screen.getByRole('heading', { level: 1, name: 'Extrato' })).toBeVisible();
     app.queryClient.setQueryData(queryKeys.balance, { balance: { cents: 99_999n } });
 
-    await vi.advanceTimersByTimeAsync(9_000);
+    // Com `shouldAdvanceTime`, o render já consumiu parte dos 10 s: mede o que resta da sessão
+    // em vez de supor que o render foi instantâneo (sob carga, passava de 1 s).
+    const { expiresAt } = JSON.parse(sessionStorage.getItem('session') ?? '{}') as {
+      expiresAt: number;
+    };
+    await vi.advanceTimersByTimeAsync(expiresAt - Date.now() - 1_000);
     expect(app.router.state.location.pathname).toBe('/extrato');
     expect(app.sessionController.isActive()).toBe(true);
 

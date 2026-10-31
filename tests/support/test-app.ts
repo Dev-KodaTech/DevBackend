@@ -23,6 +23,7 @@ export const TEST_JWT_SECRET = 'test-secret-with-at-least-32-characters!!';
 export type TestAppOverrides = {
   clock?: Clock;
   rateLimit?: { global: number; auth: number };
+  trustProxy?: Env['trustProxy'];
 };
 
 export type TestApp = {
@@ -48,6 +49,7 @@ export function testEnv(databaseUrl: string, redisUrl: string): Env {
     redisUrl,
     jwt: { secret: TEST_JWT_SECRET, expiresInSeconds: 3600 },
     corsOrigins: [],
+    trustProxy: undefined,
     rateLimit: { globalPerMinute: 10_000, authPerMinute: 10_000 },
     quoteSourceUrl: 'http://quote-source.invalid/ticker',
     email: {
@@ -64,7 +66,10 @@ export function testEnv(databaseUrl: string, redisUrl: string): Env {
  * fonte de cotação.
  */
 export function createTestApp(overrides: TestAppOverrides = {}): TestApp {
-  const env = testEnv(inject('databaseUrl'), inject('redisUrl'));
+  const env = {
+    ...testEnv(inject('databaseUrl'), inject('redisUrl')),
+    trustProxy: overrides.trustProxy,
+  };
   const prisma = createPrismaClient(env.databaseUrl);
   const redis = createRedisConnection(env.redisUrl);
   const clock = overrides.clock ?? new SystemClock();

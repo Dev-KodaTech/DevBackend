@@ -140,3 +140,76 @@ describe('rate limit e respostas de erro', () => {
     }
   });
 });
+
+describe('rate limit atrás do proxy (TRUST_PROXY)', () => {
+  const PROXY = '10.203.0.10';
+  let behindProxy: TestApp;
+  let direct: TestApp;
+
+  const loginFrom = (app: TestApp, remoteAddress: string, forwardedFor?: string) =>
+    app.app.inject({
+      method: 'POST',
+      url: '/v1/auth/login',
+      remoteAddress,
+      headers: forwardedFor === undefined ? {} : { 'x-forwarded-for': forwardedFor },
+      payload: { email: 'ana@example.com', password: 'senha-errada' },
+    });
+
+  const rateLimitKeys = (app: TestApp) => app.redis.keys('rate-limit:*');
+
+  beforeAll(async () => {
+    behindProxy = createTestApp({ rateLimit: { global: 120, auth: 10 }, trustProxy: [PROXY] });
+    direct = createTestApp({ rateLimit: { global: 120, auth: 10 } });
+    await Promise.all([behindProxy.app.ready(), direct.app.ready()]);
+  });
+
+  beforeEach(async () => {
+    await behindProxy.resetState();
+  });
+
+  afterAll(async () => {
+    await Promise.all([behindProxy.close(), direct.close()]);
+  });
+
+  it('via proxy confiável, a chave usa o IP do X-Forwarded-For', async () => {
+    expect((await loginFrom(behindProxy, PROXY, '203.0.113.7')).statusCode).toBe(401);
+
+    const keys = await rateLimitKeys(behindProxy);
+    expect(keys.some((key) => key.endsWith('-203.0.113.7'))).toBe(true);
+    expect(keys.some((key) => key.includes(PROXY))).toBe(false);
+  });
+
+  it('clientes diferentes atrás do mesmo proxy têm baldes independentes', async () => {
+    for (let attempt = 1; attempt <= 10; attempt += 1) {
+      expect((await loginFrom(behindProxy, PROXY, '203.0.113.7')).statusCode).toBe(401);
+    }
+
+    expect((await loginFrom(behindProxy, PROXY, '203.0.113.7')).statusCode).toBe(429);
+    expect((await loginFrom(behindProxy, PROXY, '203.0.113.8')).statusCode).toBe(401);
+  });
+
+  it('entrada forjada pelo cliente à esquerda do X-Forwarded-For é ignorada', async () => {
+    // O nginx acrescenta o IP real à direita; o cliente só controla o que vem antes.
+    await loginFrom(behindProxy, PROXY, '198.51.100.1, 203.0.113.7');
+
+    const keys = await rateLimitKeys(behindProxy);
+    expect(keys.some((key) => key.endsWith('-203.0.113.7'))).toBe(true);
+    expect(keys.some((key) => key.includes('198.51.100.1'))).toBe(false);
+  });
+
+  it('origem fora da lista de proxies: X-Forwarded-For ignorado, vale o IP do socket', async () => {
+    await loginFrom(behindProxy, '192.0.2.50', '203.0.113.7');
+
+    const keys = await rateLimitKeys(behindProxy);
+    expect(keys.some((key) => key.endsWith('-192.0.2.50'))).toBe(true);
+    expect(keys.some((key) => key.includes('203.0.113.7'))).toBe(false);
+  });
+
+  it('sem TRUST_PROXY, o X-Forwarded-For nunca é usado', async () => {
+    await loginFrom(direct, PROXY, '203.0.113.7');
+
+    const keys = await rateLimitKeys(direct);
+    expect(keys.some((key) => key.endsWith(`-${PROXY}`))).toBe(true);
+    expect(keys.some((key) => key.includes('203.0.113.7'))).toBe(false);
+  });
+});
