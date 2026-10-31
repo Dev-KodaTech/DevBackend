@@ -66,7 +66,7 @@ export const notices = {
     'A compra usará a cotação do momento da confirmação; o resultado pode diferir levemente',
   sellUsesConfirmationQuote: 'A venda usará a cotação do momento da confirmação',
   sellExplanation:
-    'A venda resgata primeiro os investimentos mais antigos. Se o valor pedido cobrir só parte de um investimento, ele é vendido por inteiro e o restante é reinvestido automaticamente com a cotação original.',
+    'A venda resgata primeiro os investimentos mais antigos. Se o valor pedido cobrir só parte de um investimento, ele é encerrado e o restante é reinvestido automaticamente com a cotação original. As duas operações aparecem no extrato.',
   spreadExplanation:
     'A cotação de compra (usada para calcular o valor atual dos seus investimentos) é menor que a cotação de venda (usada nas suas compras). Essa diferença, o spread, faz o valor atual começar abaixo do valor investido.',
   confirmationEmail: 'Um e-mail de confirmação será enviado',
@@ -187,6 +187,27 @@ export const buy = {
   price: 'Cotação usada',
   purchasedAt: 'Data e hora',
   newBalance: 'Novo saldo',
+} as const;
+
+export const sell = {
+  available: 'Disponível para resgate',
+  positionAt: (time: string) => `posição às ${time}`,
+  stale: 'desatualizado',
+  noInvestments: 'Você não tem investimentos para resgatar',
+  buyInvite: 'Comprar bitcoin',
+  openPreview: 'Ver prévia',
+  quoteRequired: 'Prévia e venda ficam indisponíveis até obtermos uma cotação atual.',
+  resultTitle: 'Venda realizada',
+  amountRedeemed: 'Valor resgatado',
+  btcSold: 'BTC vendido',
+  price: 'Cotação usada',
+  occurredAt: 'Data e hora',
+  newBalance: 'Novo saldo',
+  reinvestmentTitle: 'Reinvestimento',
+  reinvestmentBtc: 'Quantidade de BTC',
+  reinvestmentAmount: 'Valor reinvestido',
+  reinvestmentPrice: 'Cotação original',
+  reinvestmentPurchasedAt: 'Data da compra original',
 } as const;
 
 export const positions = {

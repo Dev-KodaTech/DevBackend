@@ -8,6 +8,7 @@ import {
   problem,
   purchaseSuccessAt520k,
   quote520k,
+  redemptionWithoutReinvestment,
   statementEmpty,
   validationFailed as validationFailedBody,
   type ProblemSuffix,
@@ -75,6 +76,10 @@ export const scenarios = {
   /** Compra de R$ 500,00 executada a R$ 520.000,00 (cotação mudou após a prévia). */
   purchaseAt520k: (): HttpHandler[] => [
     route('POST /v1/purchases', () => json(purchaseSuccessAt520k, 201)),
+  ],
+  /** Resgate que liquida investimentos inteiros, sem reinvestimento (`reinvestment: null`). */
+  redemptionWithoutReinvestment: (): HttpHandler[] => [
+    route('POST /v1/redemptions', () => json(redemptionWithoutReinvestment, 201)),
   ],
   /** Resposta de sucesso arbitrária (fixture registrada) para uma rota. */
   respondWith,

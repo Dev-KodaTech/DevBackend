@@ -1,5 +1,5 @@
 import { divideFloor } from './integer-math';
-import type { Investment } from './models';
+import type { Investment, Position } from './models';
 import { addMoney, subtractMoney, ZERO_MONEY, type Money } from './money';
 
 export type Direction = 'up' | 'down' | 'flat';
@@ -43,3 +43,7 @@ export const summarize = (investments: readonly Investment[]): WalletSummary | n
     direction: directionOf(result.cents),
   };
 };
+
+/** Disponível para resgate (FR-034): soma exata dos valores brutos atuais da posição. */
+export const availableForRedemption = (position: Position): Money =>
+  position.investments.reduce((sum, i) => addMoney(sum, i.currentGrossValue), ZERO_MONEY);
