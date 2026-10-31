@@ -15,6 +15,26 @@ O código segue uma arquitetura modular em camadas (`domain → application → 
 interface`), com casos de uso que devolvem `Result<T, E>` em vez de lançar exceções. Os detalhes
 de design estão em [`specs/001-bitcoin-investment-api/`](specs/001-bitcoin-investment-api/).
 
+## Constituição (`constitution/`)
+
+Essa constituição é a camada de governança do projeto: o conjunto de princípios inegociáveis
+que toda spec, todo plan, toda lista de tarefas e toda linha de implementação precisam
+respeitar. Governança, aqui, é o nível das regras que estão acima das decisões do dia a dia e
+que decidem o que é aceitável em todas elas.
+
+A pasta [`constitution/`](constitution/) guarda as versões da constituição:
+
+| Arquivo                                                 | Versão | Escopo                                                          |
+| ------------------------------------------------------- | ------ | --------------------------------------------------------------- |
+| [`constitution-v1.md`](constitution/constitution-v1.md) | 1.0.0  | API (feature 001)                                               |
+| [`constitution-v2.md`](constitution/constitution-v2.md) | 1.1.0  | API e cliente web (feature 002), sem alterar as regras da 1.0.0 |
+
+Os seis princípios centrais são: **I. Arquitetura em Camadas**, **II. Lógica de Negócio
+Isolada**, **III. Erro como Valor**, **IV. Desenvolvimento Guiado por Testes**,
+**V. Simplicidade** e **VI. Agnosticismo Tecnológico**. Cada versão traz ainda as seções
+_Engineering Standards_, _Workflow_ e _Governance_ (como a constituição é emendada e
+versionada).
+
 ## Pré-requisitos
 
 - Docker Engine 24+ com os plugins Docker Compose v2 (`docker compose`, não o antigo
