@@ -64,6 +64,7 @@ export const notices = {
   estimateNotBinding: 'Estimativa, não vinculante',
   buyUsesConfirmationQuote:
     'A compra usará a cotação do momento da confirmação; o resultado pode diferir levemente',
+  sellUsesConfirmationQuote: 'A venda usará a cotação do momento da confirmação',
   sellExplanation:
     'A venda resgata primeiro os investimentos mais antigos. Se o valor pedido cobrir só parte de um investimento, ele é vendido por inteiro e o restante é reinvestido automaticamente com a cotação original.',
   spreadExplanation:
@@ -155,6 +156,7 @@ export const operationResult = {
   newOperation: 'Nova operação',
   checkBalance: 'Ver saldo no Dashboard',
   checkStatement: 'Ver extrato',
+  checkPositions: 'Ver posição',
 } as const;
 
 export const deposit = {
@@ -163,6 +165,28 @@ export const deposit = {
   amount: 'Valor depositado',
   newBalance: 'Novo saldo',
   occurredAt: 'Data e hora',
+} as const;
+
+export const preview = {
+  title: { buy: 'Prévia da compra', sell: 'Prévia da venda' },
+  amount: { buy: 'Valor', sell: 'Valor solicitado' },
+  quotePrice: { buy: quotePanel.sellPrice, sell: quotePanel.buyPrice },
+  estimatedBtc: { buy: 'Quantidade estimada', sell: 'Quantidade estimada a vender' },
+  notice: { buy: notices.buyUsesConfirmationQuote, sell: notices.sellUsesConfirmationQuote },
+  priceAt: (price: string, time: string) => `${price} (${time})`,
+} as const;
+
+export const buy = {
+  balance: 'Saldo disponível',
+  makeDeposit: 'Depositar',
+  openPreview: 'Ver prévia',
+  quoteRequired: 'Prévia e compra ficam indisponíveis até obtermos uma cotação atual.',
+  resultTitle: 'Compra realizada',
+  amountInvested: 'Valor investido',
+  btcAmount: 'BTC comprado',
+  price: 'Cotação usada',
+  purchasedAt: 'Data e hora',
+  newBalance: 'Novo saldo',
 } as const;
 
 export const balanceIndicator = {

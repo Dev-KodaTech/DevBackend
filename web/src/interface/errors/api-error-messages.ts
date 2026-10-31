@@ -48,7 +48,9 @@ export const messageFor = (error: ApiError, context: ErrorContext = 'generic'): 
     case 'Timeout':
       return 'O servidor demorou para responder.';
     case 'OutcomeUnknown':
-      return 'Não foi possível confirmar se a operação foi concluída. Confira seu saldo e o extrato antes de tentar de novo.';
+      return context === 'buy' || context === 'sell'
+        ? 'Não foi possível confirmar se a operação foi concluída. Confira seu saldo, sua posição e o extrato antes de tentar de novo.'
+        : 'Não foi possível confirmar se a operação foi concluída. Confira seu saldo e o extrato antes de tentar de novo.';
     case 'ContractViolation':
       return 'Recebemos uma resposta inesperada.';
   }
