@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { btc } from '../../../src/domain/bitcoin-amount';
 import type { Investment } from '../../../src/domain/models';
 import { money } from '../../../src/domain/money';
-import { summarize } from '../../../src/domain/wallet-summary';
+import { directionFromPercentString, summarize } from '../../../src/domain/wallet-summary';
 
 // SC-011: totais exatos em centavos e variação arredondada para −∞ em 2 casas.
 
@@ -72,5 +72,15 @@ describe('summarize', () => {
     expect(typeof summary?.currentGrossValue.cents).toBe('bigint');
     expect(typeof summary?.result.cents).toBe('bigint');
     expect(typeof summary?.variationBp).toBe('bigint');
+  });
+});
+
+describe('directionFromPercentString', () => {
+  it('"10.00" → alta, "-1.00" → queda, "0.00" → estável (sem reconversão numérica)', () => {
+    expect(directionFromPercentString('10.00')).toBe('up');
+    expect(directionFromPercentString('0.01')).toBe('up');
+    expect(directionFromPercentString('-1.00')).toBe('down');
+    expect(directionFromPercentString('-0.01')).toBe('down');
+    expect(directionFromPercentString('0.00')).toBe('flat');
   });
 });

@@ -189,6 +189,21 @@ export const buy = {
   newBalance: 'Novo saldo',
 } as const;
 
+export const positions = {
+  caption: 'Investimentos ativos, do mais antigo para o mais recente',
+  purchasedAt: 'Data da compra',
+  amountInvested: 'Valor investido',
+  btcAmount: 'Quantidade de BTC',
+  purchasePrice: 'Cotação na compra',
+  variation: 'Variação',
+  currentGrossValue: 'Valor bruto atual',
+  totals: 'Totais da posição',
+  totalInvested: 'Total investido',
+  result: 'Resultado',
+  quotedAt: (time: string) => `${quotePanel.buyPrice} às ${time}`,
+  buyInvite: 'Comprar bitcoin',
+} as const;
+
 export const balanceIndicator = {
   label: 'Saldo disponível',
   blockName: 'saldo',
