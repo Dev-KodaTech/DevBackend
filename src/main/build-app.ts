@@ -71,6 +71,8 @@ export function buildApp(deps: ApiDependencies): FastifyInstance {
   const loggerInstance: FastifyBaseLogger = createLogger(deps.env.logLevel);
   const app = fastify({
     loggerInstance,
+    // Atrás do nginx do `web`: o IP real vem do X-Forwarded-For, só dos proxies configurados.
+    trustProxy: deps.env.trustProxy === undefined ? false : [...deps.env.trustProxy],
     genReqId: (request) => {
       const header = request.headers['x-request-id'];
       return typeof header === 'string' && UUID_PATTERN.test(header) ? header : randomUUID();

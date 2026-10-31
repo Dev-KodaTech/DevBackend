@@ -16,6 +16,16 @@ export default defineConfig({
     {
       name: 'e2e',
       testDir: 'tests/e2e',
+      testIgnore: 'perf.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // SC-008 mede tempo: roda depois do e2e, num worker só, sem disputar CPU com outros testes.
+      name: 'perf',
+      testDir: 'tests/e2e',
+      testMatch: 'perf.spec.ts',
+      dependencies: ['e2e'],
+      workers: 1,
       use: { ...devices['Desktop Chrome'] },
     },
     {

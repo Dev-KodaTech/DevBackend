@@ -27,9 +27,16 @@ const balanceText = (screen: Screen) => textOf(balanceStatus(screen));
 const retryButton = (screen: Screen) =>
   screen.getByRole('banner').getByRole('button', { name: 'Tentar de novo: saldo' });
 
-/** Mostra R$ 180,00 e, a partir daí, toda consulta de saldo falha por rede. */
+/**
+ * Mostra R$ 180,00 e, a partir daí, toda consulta de saldo falha por rede. Usa o Depósito, que
+ * não observa o saldo, e espera a tela carregar: no Dashboard, o resumo da carteira montando
+ * depois (ou o `onResolved` da rota lazy) refaz o saldo sozinho e corre com o "tentar de novo".
+ */
 const renderThenFail = async () => {
-  const result = await renderAt();
+  const result = await renderAt('/deposito');
+  await expect
+    .element(result.screen.getByRole('heading', { level: 1, name: 'Depósito' }))
+    .toBeVisible();
   await expect.poll(balanceText(result.screen)).toContain('R$ 180,00');
   worker.use(...scenarios.balanceNetworkError());
   await result.app.queryClient.refetchQueries({ queryKey: queryKeys.balance });

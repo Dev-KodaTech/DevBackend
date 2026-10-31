@@ -85,7 +85,10 @@ export default function LoginScreen() {
         </Button>
       </form>
       <p>
-        {authLinks.noAccount} <Link to="/cadastro">{actions.register}</Link>
+        {authLinks.noAccount}{' '}
+        <Link to="/cadastro" className="underline">
+          {actions.register}
+        </Link>
       </p>
     </main>
   );

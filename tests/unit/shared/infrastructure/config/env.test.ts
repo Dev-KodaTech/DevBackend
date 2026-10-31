@@ -88,4 +88,49 @@ describe('loadEnv', () => {
     expect(result.isOk).toBe(false);
     if (!result.isOk) expect(result.error.issues.join()).toContain('DATABASE_URL');
   });
+
+  describe('TRUST_PROXY', () => {
+    it('ausente ou vazio → não confia em proxy', () => {
+      for (const source of [required, { ...required, TRUST_PROXY: '' }]) {
+        const result = loadEnv(source);
+        expect(result.isOk).toBe(true);
+        if (result.isOk) expect(result.value.trustProxy).toBeUndefined();
+      }
+    });
+
+    it('IPs e CIDRs (IPv4 e IPv6) separados por vírgula', () => {
+      const result = loadEnv({
+        ...required,
+        TRUST_PROXY: '10.203.0.10, 172.16.0.0/12,fd00::/8 ,::1',
+      });
+
+      expect(result.isOk).toBe(true);
+      if (result.isOk) {
+        expect(result.value.trustProxy).toEqual([
+          '10.203.0.10',
+          '172.16.0.0/12',
+          'fd00::/8',
+          '::1',
+        ]);
+      }
+    });
+
+    it.each([
+      'true',
+      '*',
+      '1',
+      '2',
+      'nginx',
+      '10.0.0.0/33',
+      '10.0.0.1/',
+      '10.0.0/8',
+      ',',
+      '10.0.0.1/8/1',
+    ])('%s → erro (hops, "confiar em todos" e valores inválidos são recusados)', (value) => {
+      const result = loadEnv({ ...required, TRUST_PROXY: value });
+
+      expect(result.isOk).toBe(false);
+      if (!result.isOk) expect(result.error.issues.join()).toContain('TRUST_PROXY');
+    });
+  });
 });

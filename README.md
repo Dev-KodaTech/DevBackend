@@ -100,6 +100,11 @@ Ajuste ao menos:
 Os demais valores de [`.env.example`](.env.example) já apontam para os serviços do
 `docker compose` (`postgres`, `redis`, `mailpit`).
 
+`TRUST_PROXY` lista os IPs/CIDRs de proxies confiáveis para o `X-Forwarded-For` (vazio = nenhum;
+o rate limit usa o IP do socket). No `docker compose`, o serviço `api` já confia só no IP fixo
+do nginx (`web`, `10.203.0.10` na rede `10.203.0.0/24`), e o rate limit conta por IP real do
+cliente. Número de hops e `true` são recusados: permitiriam forjar o IP.
+
 ## Subindo o ambiente
 
 ```bash
@@ -225,6 +230,17 @@ A suíte de integração cobre os cenários de aceitação da spec, o contrato O
 entre contas, operações recusadas sem efeito, invariantes financeiros com `fast-check`
 (`saldo = Σ depósitos − Σ compras + Σ resgates` e `sats ativos = comprados − vendidos`),
 concorrência, rate limit e jobs agendados.
+
+## Cliente web (`web/`)
+
+SPA do cliente final (feature 002) em [`web/`](web/README.md). No `docker compose up -d --build
+--wait`, o serviço `web` (nginx não-root) serve o cliente em **http://localhost:8080** e faz
+proxy de `/v1` para a API, que não publica porta própria nesse modo. Desenvolvimento, testes
+por nível e validação completa: [`specs/002-frontend-web/quickstart.md`](specs/002-frontend-web/quickstart.md).
+
+Antes de usar o compose com o cliente web em produção ou rodar o smoke, confira o pré-requisito
+do `trustProxy` na API (quickstart §4): sem ele, o rate limit por IP é compartilhado por todos
+os clientes que passam pelo nginx.
 
 ## Teste de carga (SC-006)
 

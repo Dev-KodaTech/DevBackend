@@ -38,6 +38,7 @@ export const createAppRouter = ({ context, history }: AppRouterOptions) =>
     context,
     defaultPreload: 'intent',
     defaultPendingMs: 200,
+    defaultPendingMinMs: 0,
     ...(history === undefined ? {} : { history }),
   });
 
