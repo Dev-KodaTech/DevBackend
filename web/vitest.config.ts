@@ -17,6 +17,9 @@ export default mergeConfig(
         {
           extends: true,
           publicDir: 'tests/public',
+          // Recharts só é importado sob demanda; pré-otimizado evita o reload do Vite no meio
+          // da execução (e a cópia duplicada do React que ele causa).
+          optimizeDeps: { include: ['recharts'] },
           test: {
             name: 'component',
             include: ['tests/component/**/*.test.tsx'],
