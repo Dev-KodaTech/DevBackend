@@ -3,6 +3,7 @@ import { blockNames, dashboard } from '../../i18n/messages';
 import { useDailyVolume } from '../../queries/use-daily-volume';
 import { BlockError } from '../feedback/block-error';
 import { LoadingState } from '../feedback/loading-state';
+import { Button } from '../ui';
 
 const labels = dashboard.dailyVolume;
 
@@ -26,6 +27,9 @@ export function DailyVolume() {
         <li>{labels.bought(formatBtc(btcBought))}</li>
         <li>{labels.sold(formatBtc(btcSold))}</li>
       </ul>
+      <Button variant="secondary" className="self-start" onPress={refresh}>
+        {labels.refresh}
+      </Button>
     </div>
   );
 }

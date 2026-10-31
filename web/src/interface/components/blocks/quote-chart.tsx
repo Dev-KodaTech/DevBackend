@@ -41,7 +41,9 @@ function ChartTooltip({ active, payload }: TooltipContentProps) {
 
 /**
  * Gráfico de 24 h (Recharts, carregado sob demanda): slots sem registro ficam `null` e
- * interrompem as linhas (`connectNulls={false}`), sem interpolação.
+ * interrompem as linhas (`connectNulls={false}`), sem interpolação. Cada ponto é lido no
+ * tooltip por mouse (hover), toque ou teclado: a camada de acessibilidade do Recharts deixa a
+ * superfície focável e move o ponto ativo com as setas (Enter mostra/oculta).
  */
 export default function QuoteChart({ points }: { points: readonly HistoryPoint[] }) {
   const data = toChartPoints(buildSlots(points));
@@ -53,6 +55,9 @@ export default function QuoteChart({ points }: { points: readonly HistoryPoint[]
           <LineChart
             data={data}
             accessibilityLayer
+            role="img"
+            aria-label={labels.chartDescription(data.length)}
+            tabIndex={0}
             title={labels.chartLabel}
             margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
           >
@@ -72,7 +77,7 @@ export default function QuoteChart({ points }: { points: readonly HistoryPoint[]
               stroke="var(--color-border)"
               width={80}
             />
-            <Tooltip content={ChartTooltip} />
+            <Tooltip content={ChartTooltip} trigger="hover" />
             <Line
               dataKey="buy"
               name={labels.buy}
