@@ -134,6 +134,8 @@ export const dashboard = {
   chart: {
     viewLabel: 'Exibição do histórico',
     chartLabel: 'Gráfico das cotações de compra e de venda nas últimas 24 horas',
+    chartDescription: (slots: number) =>
+      `Gráfico de linhas das cotações de compra (linha contínua) e de venda (linha tracejada) nas últimas 24 horas, ${slots} horários de 10 em 10 minutos; use as setas para ler cada ponto ou veja como tabela`,
     tableCaption: 'Cotações de compra e de venda nas últimas 24 horas',
     time: 'Horário',
     buy: 'Compra',
@@ -147,6 +149,7 @@ export const dashboard = {
     bought: (btc: string) => `${btc} comprados`,
     sold: (btc: string) => `${btc} vendidos`,
     on: (date: string) => `em ${date}`,
+    refresh: 'Atualizar volume',
   },
   recentEntries: {
     seeStatement: 'Ver extrato',
@@ -238,6 +241,14 @@ export const statement = {
   period: (from: string, to: string) => `Período consultado: ${from} a ${to}`,
   noEntries: 'Nenhuma movimentação no período',
   stale: 'desatualizado',
+} as const;
+
+export const market = {
+  sections: {
+    quote: 'Cotação atual',
+    chart: dashboard.sections.chart,
+    dailyVolume: dashboard.sections.dailyVolume,
+  },
 } as const;
 
 export const balanceIndicator = {
