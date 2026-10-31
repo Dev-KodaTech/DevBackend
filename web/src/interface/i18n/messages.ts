@@ -54,6 +54,7 @@ export const actions = {
   showTable: 'Ver como tabela',
   showChart: 'Ver como gráfico',
   applyFilter: 'Aplicar filtro',
+  clearFilter: 'Limpar',
   reload: 'Recarregar',
   goToLogin: 'Ir para o login',
   goToDashboard: 'Ir para o Dashboard',
@@ -97,6 +98,7 @@ export const blockNames = {
   chart: 'gráfico',
   dailyVolume: 'volume do dia',
   recentEntries: 'últimas movimentações',
+  statement: 'extrato',
 } as const;
 
 export const entryTypes = {
@@ -225,6 +227,19 @@ export const positions = {
   buyInvite: 'Comprar bitcoin',
 } as const;
 
+export const statement = {
+  caption: 'Movimentações, da mais recente para a mais antiga',
+  type: 'Tipo',
+  occurredAt: 'Data e hora',
+  amount: 'Valor',
+  btcAmount: 'Quantidade de BTC',
+  price: 'Cotação',
+  filter: 'Filtro do extrato',
+  period: (from: string, to: string) => `Período consultado: ${from} a ${to}`,
+  noEntries: 'Nenhuma movimentação no período',
+  stale: 'desatualizado',
+} as const;
+
 export const balanceIndicator = {
   label: 'Saldo disponível',
   blockName: 'saldo',
@@ -261,6 +276,7 @@ export const formErrors = {
   amountZero: 'Informe um valor maior que zero',
   amountInvalidFormat: 'Use o formato 1.234,56',
   amountTooLarge: 'Valor grande demais',
+  dateInvalid: 'Informe uma data válida (dd/mm/aaaa)',
 } as const;
 
 export const authLinks = {
