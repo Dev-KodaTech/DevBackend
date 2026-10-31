@@ -17,6 +17,12 @@ export interface WalletSummary {
 export const directionOf = (value: bigint): Direction =>
   value > 0n ? 'up' : value < 0n ? 'down' : 'flat';
 
+/** Direção do percentual da API (`"-1.00"`, `"0.00"`, `"10.00"`), sem reconversão numérica. */
+export const directionFromPercentString = (text: string): Direction => {
+  if (/^-?0+\.0+$/.test(text)) return 'flat';
+  return text.startsWith('-') ? 'down' : 'up';
+};
+
 /** Somas exatas em centavos; lista vazia → `null` (convite para comprar). */
 export const summarize = (investments: readonly Investment[]): WalletSummary | null => {
   if (investments.length === 0) return null;
