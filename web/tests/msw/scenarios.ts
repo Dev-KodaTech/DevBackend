@@ -6,6 +6,7 @@ import {
   historyWithGap as historyWithGapBody,
   positionEmpty,
   problem,
+  purchaseSuccessAt520k,
   quote520k,
   statementEmpty,
   validationFailed as validationFailedBody,
@@ -71,6 +72,10 @@ export const scenarios = {
   singlePoint: () => respondWith('GET /v1/quotes/history', historySinglePoint),
   zeroVolume: () => respondWith('GET /v1/volume/daily', dailyVolumeZero),
   quoteChangesTo520k: () => respondWith('GET /v1/quotes/current', quote520k),
+  /** Compra de R$ 500,00 executada a R$ 520.000,00 (cotação mudou após a prévia). */
+  purchaseAt520k: (): HttpHandler[] => [
+    route('POST /v1/purchases', () => json(purchaseSuccessAt520k, 201)),
+  ],
   /** Resposta de sucesso arbitrária (fixture registrada) para uma rota. */
   respondWith,
 };
