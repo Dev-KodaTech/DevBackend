@@ -9,5 +9,5 @@ export { Link } from './link';
 export { Menu, MenuItem } from './menu';
 export { Skeleton } from './skeleton';
 export { Cell, Column, Row, Table, TableBody, TableHeader } from './table';
-export { TextField } from './text-field';
+export { TextField, type TextFieldProps } from './text-field';
 export { VisuallyHidden } from './visually-hidden';
