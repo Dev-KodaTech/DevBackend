@@ -3,7 +3,6 @@ export { AmountField } from './amount-field';
 export { Badge, type BadgeVariant } from './badge';
 export { Button } from './button';
 export { cx } from './class-names';
-export { DateField } from './date-field';
 export { Dialog } from './dialog';
 export { Link } from './link';
 export { Menu, MenuItem } from './menu';
