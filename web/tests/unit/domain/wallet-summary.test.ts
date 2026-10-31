@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { btc } from '../../../src/domain/bitcoin-amount';
-import type { Investment } from '../../../src/domain/models';
+import type { Investment, Position } from '../../../src/domain/models';
 import { money } from '../../../src/domain/money';
-import { directionFromPercentString, summarize } from '../../../src/domain/wallet-summary';
+import {
+  availableForRedemption,
+  directionFromPercentString,
+  summarize,
+} from '../../../src/domain/wallet-summary';
 
 // SC-011: totais exatos em centavos e variação arredondada para −∞ em 2 casas.
 
@@ -82,5 +86,30 @@ describe('directionFromPercentString', () => {
     expect(directionFromPercentString('-1.00')).toBe('down');
     expect(directionFromPercentString('-0.01')).toBe('down');
     expect(directionFromPercentString('0.00')).toBe('flat');
+  });
+});
+
+describe('availableForRedemption', () => {
+  const position = (investments: Investment[]): Position => ({
+    investments,
+    quote: { buyPrice: money(35000000n), quotedAt: new Date('2026-10-30T17:00:00.000Z') },
+  });
+
+  it('soma exata dos valores brutos atuais: 400,00 + 300,00 → R$ 700,00', () => {
+    expect(
+      availableForRedemption(
+        position([investment(50000n, 40000n, 'a'), investment(24000n, 30000n, 'b')]),
+      ),
+    ).toEqual(money(70000n));
+  });
+
+  it('centavos sem arredondamento: 0,01 + 0,02 → R$ 0,03', () => {
+    expect(
+      availableForRedemption(position([investment(1n, 1n, 'a'), investment(2n, 2n, 'b')])),
+    ).toEqual(money(3n));
+  });
+
+  it('posição vazia → R$ 0,00', () => {
+    expect(availableForRedemption(position([]))).toEqual(money(0n));
   });
 });
