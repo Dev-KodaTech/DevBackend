@@ -50,7 +50,7 @@ export default function QuoteChart({ points }: { points: readonly HistoryPoint[]
   const hasDots = data.length === 1;
   return (
     <figure className="flex flex-col gap-2">
-      <div className="h-64 w-full">
+      <div className="h-64 w-full md:h-80">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={data}

@@ -1,6 +1,9 @@
-import { useLocation, useNavigate } from '@tanstack/react-router';
+import { Link as RouterLink, useLocation, useNavigate } from '@tanstack/react-router';
 import { navigation } from '../../i18n/messages';
-import { Link, Menu, MenuItem } from '../ui';
+import { Menu, MenuItem } from '../ui';
+
+const NAV_LINK =
+  'flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted hover:bg-surface hover:text-foreground aria-[current=page]:bg-divider/60 aria-[current=page]:font-semibold aria-[current=page]:text-foreground';
 
 /** Links horizontais a partir de 768 px; abaixo, menu compacto com os mesmos 7 itens. */
 export function MainNav() {
@@ -8,12 +11,12 @@ export function MainNav() {
   const { pathname } = useLocation();
   return (
     <nav aria-label={navigation.label}>
-      <ul className="hidden gap-4 md:flex">
+      <ul className="hidden flex-wrap gap-1 md:flex">
         {navigation.items.map((item) => (
           <li key={item.to}>
-            <Link to={item.to} activeOptions={{ exact: true }}>
+            <RouterLink to={item.to} activeOptions={{ exact: true }} className={NAV_LINK}>
               {item.label}
-            </Link>
+            </RouterLink>
           </li>
         ))}
       </ul>

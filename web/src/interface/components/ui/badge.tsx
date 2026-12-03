@@ -3,10 +3,10 @@ import { cx } from './class-names';
 export type BadgeVariant = 'up' | 'down' | 'flat' | 'current' | 'stale';
 
 const VARIANTS: Record<BadgeVariant, string> = {
-  up: 'border-up text-up',
-  down: 'border-down text-down',
+  up: 'border-up bg-up-soft text-up',
+  down: 'border-down bg-down-soft text-down',
   flat: 'border-flat text-flat',
-  current: 'border-(--color-current) text-(--color-current)',
+  current: 'border-(--color-current) bg-current-soft text-(--color-current)',
   stale: 'border-stale text-stale',
 };
 
@@ -15,7 +15,7 @@ export function Badge({ variant, children }: { variant: BadgeVariant; children: 
   return (
     <span
       className={cx(
-        'inline-flex items-center rounded-sm border px-1.5 text-sm font-medium',
+        'inline-flex items-center rounded-full border px-2 text-xs/5 font-semibold',
         VARIANTS[variant],
       )}
     >

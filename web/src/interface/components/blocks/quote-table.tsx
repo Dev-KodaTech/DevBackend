@@ -17,16 +17,16 @@ export function QuoteTable({ points }: { points: readonly HistoryPoint[] }) {
     <Table caption={labels.tableCaption}>
       <TableHeader>
         <Column isRowHeader>{labels.time}</Column>
-        <Column>{labels.buy}</Column>
-        <Column>{labels.sell}</Column>
+        <Column align="end">{labels.buy}</Column>
+        <Column align="end">{labels.sell}</Column>
       </TableHeader>
       <TableBody>
         {rows.map((row) =>
           row.kind === 'point' ? (
             <Row key={row.point.slotAt.toISOString()} id={row.point.slotAt.toISOString()}>
               <Cell>{slotLabel(row.point.slotAt)}</Cell>
-              <Cell>{formatMoney(row.point.buyPrice)}</Cell>
-              <Cell>{formatMoney(row.point.sellPrice)}</Cell>
+              <Cell align="end">{formatMoney(row.point.buyPrice)}</Cell>
+              <Cell align="end">{formatMoney(row.point.sellPrice)}</Cell>
             </Row>
           ) : (
             <Row key={`gap-${row.from.toISOString()}`} id={`gap-${row.from.toISOString()}`}>

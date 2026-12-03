@@ -1,9 +1,16 @@
 import type { ReactNode } from 'react';
-import { formatBtc, formatDateTime, formatMoney } from '../../../domain/format';
+import {
+  formatBtc,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatTime,
+} from '../../../domain/format';
 import type { StatementEntry } from '../../../domain/models';
 import { entryTypes, statement as labels, states } from '../../i18n/messages';
 import { MD_UP, useMediaQuery } from '../layout/use-media-query';
 import { Cell, Column, Row, Table, TableBody, TableHeader, VisuallyHidden } from '../ui';
+import { EntryTypeIcon } from './entry-type-icon';
 
 /** Depósito não tem BTC nem cotação: "—" na tela, "não se aplica" para o leitor de tela. */
 function OrNotApplicable({ children }: { children: ReactNode }) {
@@ -35,20 +42,30 @@ function EntryTable({ entries }: { entries: readonly StatementEntry[] }) {
       <TableHeader>
         <Column isRowHeader>{labels.type}</Column>
         <Column>{labels.occurredAt}</Column>
-        <Column>{labels.amount}</Column>
-        <Column>{labels.btcAmount}</Column>
-        <Column>{labels.price}</Column>
+        <Column align="end">{labels.amount}</Column>
+        <Column align="end">{labels.btcAmount}</Column>
+        <Column align="end">{labels.price}</Column>
       </TableHeader>
       <TableBody>
         {entries.map((entry) => (
           <Row key={entry.id} id={entry.id}>
-            <Cell>{entryTypes[entry.type]}</Cell>
-            <Cell>{formatDateTime(entry.occurredAt)}</Cell>
-            <Cell>{formatMoney(entry.amount)}</Cell>
             <Cell>
-              <OrNotApplicable>{btcOf(entry)}</OrNotApplicable>
+              <span className="flex items-center gap-3 font-semibold">
+                <EntryTypeIcon type={entry.type} size="sm" />
+                {entryTypes[entry.type]}
+              </span>
             </Cell>
             <Cell>
+              <span className="text-muted">{formatDate(entry.occurredAt)}</span>{' '}
+              {formatTime(entry.occurredAt)}
+            </Cell>
+            <Cell align="end">
+              <span className="font-semibold">{formatMoney(entry.amount)}</span>
+            </Cell>
+            <Cell align="end">
+              <OrNotApplicable>{btcOf(entry)}</OrNotApplicable>
+            </Cell>
+            <Cell align="end">
               <OrNotApplicable>{priceOf(entry)}</OrNotApplicable>
             </Cell>
           </Row>
@@ -62,12 +79,15 @@ function EntryCards({ entries }: { entries: readonly StatementEntry[] }) {
   return (
     <ul aria-label={labels.caption} className="flex flex-col gap-3">
       {entries.map((entry) => (
-        <li key={entry.id} className="rounded-md border border-divider p-3">
-          <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span className="font-medium">{entryTypes[entry.type]}</span>
-            <span className="text-sm text-muted">{formatDateTime(entry.occurredAt)}</span>
+        <li key={entry.id} className="rounded-lg border border-divider p-4">
+          <p className="flex items-center gap-3">
+            <EntryTypeIcon type={entry.type} size="sm" />
+            <span className="flex flex-col">
+              <span className="font-semibold">{entryTypes[entry.type]}</span>
+              <span className="text-sm text-muted">{formatDateTime(entry.occurredAt)}</span>
+            </span>
           </p>
-          <dl className="mt-1 flex flex-col gap-1">
+          <dl className="mt-3 flex flex-col gap-1">
             <Item label={labels.amount}>{formatMoney(entry.amount)}</Item>
             <Item label={labels.btcAmount}>
               <OrNotApplicable>{btcOf(entry)}</OrNotApplicable>

@@ -11,11 +11,25 @@ import type { Investment, Position } from '../../../domain/models';
 import {
   directionFromPercentString,
   summarize,
+  totalBitcoin,
   type Direction,
 } from '../../../domain/wallet-summary';
 import { notices, positions as labels, states } from '../../i18n/messages';
+import { ScreenBlock } from '../layout/screen-block';
 import { MD_UP, useMediaQuery } from '../layout/use-media-query';
-import { Alert, Badge, Cell, Column, Row, Table, TableBody, TableHeader } from '../ui';
+import {
+  Alert,
+  Badge,
+  Cell,
+  Column,
+  cx,
+  InfoIcon,
+  Row,
+  Table,
+  TableBody,
+  TableHeader,
+  TILE,
+} from '../ui';
 
 const DIRECTION_TEXT: Record<Direction, string> = {
   up: states.up,
@@ -23,11 +37,17 @@ const DIRECTION_TEXT: Record<Direction, string> = {
   flat: states.flat,
 };
 
+const DIRECTION_TONE: Record<Direction, string> = {
+  up: 'text-up',
+  down: 'text-down',
+  flat: '',
+};
+
 /** Percentual exatamente como devolvido pela API, com a direção também em texto (FR-029). */
 function Variation({ percent }: { percent: string }) {
   const direction = directionFromPercentString(percent);
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <span className={cx('inline-flex items-center gap-2 font-semibold', DIRECTION_TONE[direction])}>
       {formatPercentString(percent)}
       <Badge variant={direction}>{DIRECTION_TEXT[direction]}</Badge>
     </span>
@@ -48,23 +68,27 @@ function InvestmentTable({ investments }: { investments: readonly Investment[] }
     <Table caption={labels.caption}>
       <TableHeader>
         <Column isRowHeader>{labels.purchasedAt}</Column>
-        <Column>{labels.amountInvested}</Column>
-        <Column>{labels.btcAmount}</Column>
-        <Column>{labels.purchasePrice}</Column>
-        <Column>{labels.variation}</Column>
-        <Column>{labels.currentGrossValue}</Column>
+        <Column align="end">{labels.amountInvested}</Column>
+        <Column align="end">{labels.btcAmount}</Column>
+        <Column align="end">{labels.purchasePrice}</Column>
+        <Column align="end">{labels.variation}</Column>
+        <Column align="end">{labels.currentGrossValue}</Column>
       </TableHeader>
       <TableBody>
         {investments.map((investment) => (
           <Row key={investment.id} id={investment.id}>
-            <Cell>{formatDate(investment.purchasedAt)}</Cell>
-            <Cell>{formatMoney(investment.amountInvested)}</Cell>
-            <Cell>{formatBtc(investment.btcAmount)}</Cell>
-            <Cell>{formatMoney(investment.purchasePrice)}</Cell>
             <Cell>
+              <span className="font-semibold">{formatDate(investment.purchasedAt)}</span>
+            </Cell>
+            <Cell align="end">{formatMoney(investment.amountInvested)}</Cell>
+            <Cell align="end">{formatBtc(investment.btcAmount)}</Cell>
+            <Cell align="end">{formatMoney(investment.purchasePrice)}</Cell>
+            <Cell align="end">
               <Variation percent={investment.priceVariationPercent} />
             </Cell>
-            <Cell>{formatMoney(investment.currentGrossValue)}</Cell>
+            <Cell align="end">
+              <span className="font-semibold">{formatMoney(investment.currentGrossValue)}</span>
+            </Cell>
           </Row>
         ))}
       </TableBody>
@@ -76,7 +100,7 @@ function InvestmentCards({ investments }: { investments: readonly Investment[] }
   return (
     <ul aria-label={labels.caption} className="flex flex-col gap-3">
       {investments.map((investment) => (
-        <li key={investment.id} className="rounded-md border border-divider p-3">
+        <li key={investment.id} className="rounded-lg border border-divider p-4">
           <dl className="flex flex-col gap-1">
             <Item label={labels.purchasedAt}>{formatDate(investment.purchasedAt)}</Item>
             <Item label={labels.amountInvested}>{formatMoney(investment.amountInvested)}</Item>
@@ -95,18 +119,42 @@ function InvestmentCards({ investments }: { investments: readonly Investment[] }
   );
 }
 
-/** Rodapé com as somas exatas em centavos; sem percentual (FR-030). */
-function PositionTotals({ investments }: { investments: readonly Investment[] }) {
+function Tile({ label, children, tone }: { label: string; children: ReactNode; tone?: string }) {
+  return (
+    <div className={TILE}>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className={cx('text-xl font-semibold tracking-tight tabular-nums', tone)}>{children}</dd>
+    </div>
+  );
+}
+
+/** Somas exatas em centavos e satoshis; sem percentual (FR-030). */
+function PositionTotals({
+  investments,
+  quotedAt,
+  isStale,
+}: {
+  investments: readonly Investment[];
+  quotedAt: Date;
+  isStale: boolean;
+}) {
   const summary = summarize(investments);
   if (summary === null) return null;
   return (
-    <section aria-label={labels.totals} className="border-t border-border pt-3">
-      <dl className="flex flex-col gap-1 font-semibold md:max-w-sm">
-        <Item label={labels.totalInvested}>{formatMoney(summary.totalInvested)}</Item>
-        <Item label={labels.currentGrossValue}>{formatMoney(summary.currentGrossValue)}</Item>
-        <Item label={labels.result}>{formatSignedMoney(summary.result)}</Item>
+    <ScreenBlock title={labels.totals}>
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Tile label={labels.totalInvested}>{formatMoney(summary.totalInvested)}</Tile>
+        <Tile label={labels.currentGrossValue}>{formatMoney(summary.currentGrossValue)}</Tile>
+        <Tile label={labels.result} tone={DIRECTION_TONE[summary.direction]}>
+          {formatSignedMoney(summary.result)}
+        </Tile>
+        <Tile label={labels.totalBtc}>{formatBtc(totalBitcoin(investments))}</Tile>
       </dl>
-    </section>
+      <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+        {labels.quotedAt(formatTime(quotedAt))}
+        {isStale && <Badge variant="stale">{states.stale}</Badge>}
+      </p>
+    </ScreenBlock>
   );
 }
 
@@ -124,20 +172,27 @@ export function PositionList({ position, isStale = false }: PositionListProps) {
   const isWide = useMediaQuery(MD_UP);
   const { investments, quote } = position;
   return (
-    <div className="flex flex-col gap-3">
-      <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
-        {labels.quotedAt(formatTime(quote.quotedAt))}
-        {isStale && <Badge variant="stale">{states.stale}</Badge>}
-      </p>
-      <div aria-hidden={!isWide} className="hidden overflow-x-auto md:block">
-        <InvestmentTable investments={investments} />
-      </div>
-      <div aria-hidden={isWide} className="md:hidden">
-        <InvestmentCards investments={investments} />
-      </div>
-      <PositionTotals investments={investments} />
+    <div className="flex flex-col gap-6">
+      <PositionTotals investments={investments} quotedAt={quote.quotedAt} isStale={isStale} />
+      <ScreenBlock
+        title={labels.activeTitle}
+        headerAside={<span className="text-sm text-muted">{labels.count(investments.length)}</span>}
+      >
+        <div aria-hidden={!isWide} className="hidden overflow-x-auto md:block">
+          <InvestmentTable investments={investments} />
+        </div>
+        <div aria-hidden={isWide} className="md:hidden">
+          <InvestmentCards investments={investments} />
+        </div>
+      </ScreenBlock>
       <Alert tone="info">
-        <p>{notices.spreadExplanation}</p>
+        <div className="flex gap-3">
+          <InfoIcon className="mt-0.5 size-5" />
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold">{labels.spreadTitle}</p>
+            <p>{notices.spreadExplanation}</p>
+          </div>
+        </div>
       </Alert>
     </div>
   );

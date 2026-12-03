@@ -8,12 +8,13 @@ import { registerAndLogin } from '../../../application/use-cases/register-and-lo
 import type { LoginSession } from '../../../domain/models';
 import { err, ok, type Result } from '../../../domain/result';
 import { useAppPorts, useSessionController } from '../../app-context';
+import { AuthLayout } from '../../components/layout/auth-layout';
 import { usePageTitle } from '../../components/layout/use-page-title';
 import { Alert, Button, Link } from '../../components/ui';
 import { fieldMessageFor, linkFor, messageFor } from '../../errors/api-error-messages';
 import { FormTextField } from '../../forms/form-text-field';
 import { registerSchema } from '../../forms/register-schema';
-import { actions, authLinks, fields, screenTitles } from '../../i18n/messages';
+import { actions, auth, authLinks, fields, screenTitles } from '../../i18n/messages';
 import { toMutationFn } from '../../queries/result-bridge';
 
 const FORM_FIELDS = ['name', 'email', 'password'] as const;
@@ -71,8 +72,18 @@ export default function RegisterScreen() {
   const hasFieldErrors = Object.keys(formState.errors).length > 0;
 
   return (
-    <main id="conteudo" tabIndex={-1} className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <h1 className="text-2xl font-semibold">{screenTitles.register}</h1>
+    <AuthLayout
+      title={screenTitles.register}
+      description={auth.registerDescription}
+      footer={
+        <p>
+          <span className="text-muted">{authLinks.hasAccount}</span>{' '}
+          <Link to="/login" className="font-semibold">
+            {actions.login}
+          </Link>
+        </p>
+      }
+    >
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -96,6 +107,7 @@ export default function RegisterScreen() {
           label={fields.password}
           type="password"
           autoComplete="new-password"
+          description={auth.passwordHint}
         />
         <FormTextField
           control={control}
@@ -116,18 +128,13 @@ export default function RegisterScreen() {
         )}
         <Button
           type="submit"
+          size="lg"
           isDisabled={hasFieldErrors || register.isPending}
-          className="self-start"
+          className="mt-2 w-full"
         >
           {actions.register}
         </Button>
       </form>
-      <p>
-        {authLinks.hasAccount}{' '}
-        <Link to="/login" className="underline">
-          {actions.login}
-        </Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }

@@ -7,6 +7,7 @@ import { BlockError } from '../feedback/block-error';
 import { EmptyState } from '../feedback/empty-state';
 import { LoadingState } from '../feedback/loading-state';
 import { Link } from '../ui';
+import { EntryTypeIcon } from './entry-type-icon';
 
 const labels = dashboard.recentEntries;
 
@@ -40,13 +41,18 @@ export function RecentEntries() {
       ) : (
         <>
           <ul className="flex flex-col divide-y divide-divider">
-            {entries.map((entry) => (
-              <li key={entry.id} className="flex flex-wrap items-baseline gap-x-3 py-2">
-                <span className="font-medium">{entryTypes[entry.type]}</span>
-                <span className="text-sm text-muted">{formatDateTime(entry.occurredAt)}</span>
-                <span className="ml-auto tabular-nums">{formatMoney(entry.amount)}</span>
-              </li>
-            ))}
+            {entries.map((entry) => {
+              return (
+                <li key={entry.id} className="flex items-center gap-3 py-3">
+                  <EntryTypeIcon type={entry.type} />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="font-semibold">{entryTypes[entry.type]}</span>
+                    <span className="text-sm text-muted">{formatDateTime(entry.occurredAt)}</span>
+                  </span>
+                  <span className="font-semibold tabular-nums">{formatMoney(entry.amount)}</span>
+                </li>
+              );
+            })}
           </ul>
           <Link to="/extrato" className="self-start">
             {labels.seeStatement}

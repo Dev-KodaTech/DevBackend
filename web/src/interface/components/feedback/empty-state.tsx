@@ -8,7 +8,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({ message, link }: EmptyStateProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-divider p-4 text-muted">
+    <div className="flex flex-col gap-2 rounded-lg border border-dashed border-divider bg-surface p-4 text-sm text-muted">
       <p>{message}</p>
       {link !== undefined && <Link to={link.to}>{link.label}</Link>}
     </div>

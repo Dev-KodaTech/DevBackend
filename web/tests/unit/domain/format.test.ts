@@ -8,6 +8,7 @@ import {
   formatDateTime,
   formatMoney,
   formatPercentString,
+  formatShare,
   formatSignedMoney,
   formatTime,
 } from '../../../src/domain/format';
@@ -59,6 +60,17 @@ describe('formatBasisPoints', () => {
     [-5n, '−0,05%'],
   ])('%s bp → %s', (bp, expected) => {
     expect(formatBasisPoints(bp)).toBe(expected);
+  });
+});
+
+describe('formatShare', () => {
+  it.each([
+    [8654n, '86,54%'],
+    [1346n, '13,46%'],
+    [10_000n, '100,00%'],
+    [0n, '0,00%'],
+  ])('%s bp → %s (sem sinal)', (bp, expected) => {
+    expect(formatShare(bp)).toBe(expected);
   });
 });
 

@@ -4,12 +4,20 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import type { LoginSession } from '../../../domain/models';
 import { useAppPorts, useSessionController } from '../../app-context';
+import { AuthLayout } from '../../components/layout/auth-layout';
 import { usePageTitle } from '../../components/layout/use-page-title';
 import { Alert, Button, Link } from '../../components/ui';
 import { messageFor } from '../../errors/api-error-messages';
 import { FormTextField } from '../../forms/form-text-field';
 import { loginSchema, type LoginValues } from '../../forms/login-schema';
-import { actions, authLinks, fields, screenTitles, sessionReasons } from '../../i18n/messages';
+import {
+  actions,
+  auth,
+  authLinks,
+  fields,
+  screenTitles,
+  sessionReasons,
+} from '../../i18n/messages';
 import { toMutationFn } from '../../queries/result-bridge';
 import { OPERATION_PATHS, type ProtectedPath } from '../../router/protected-paths';
 
@@ -44,13 +52,25 @@ export default function LoginScreen() {
   });
 
   return (
-    <main id="conteudo" tabIndex={-1} className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <h1 className="text-2xl font-semibold">{screenTitles.login}</h1>
-      {reason !== undefined && (
-        <Alert tone="info">
-          <p>{sessionReasons[reason]}</p>
-        </Alert>
-      )}
+    <AuthLayout
+      title={screenTitles.login}
+      description={auth.loginDescription}
+      notice={
+        reason === undefined ? undefined : (
+          <Alert tone="info">
+            <p>{sessionReasons[reason]}</p>
+          </Alert>
+        )
+      }
+      footer={
+        <p>
+          <span className="text-muted">{authLinks.noAccount}</span>{' '}
+          <Link to="/cadastro" className="font-semibold">
+            {actions.register}
+          </Link>
+        </p>
+      }
+    >
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -80,16 +100,10 @@ export default function LoginScreen() {
             <p>{messageFor(login.error)}</p>
           </Alert>
         )}
-        <Button type="submit" isDisabled={login.isPending} className="self-start">
+        <Button type="submit" size="lg" isDisabled={login.isPending} className="mt-2 w-full">
           {actions.login}
         </Button>
       </form>
-      <p>
-        {authLinks.noAccount}{' '}
-        <Link to="/cadastro" className="underline">
-          {actions.register}
-        </Link>
-      </p>
-    </main>
+    </AuthLayout>
   );
 }

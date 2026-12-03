@@ -26,7 +26,7 @@ export function AppShell({ balance, children }: AppShellProps) {
         id="conteudo"
         ref={mainRef}
         tabIndex={-1}
-        className="mx-auto flex max-w-5xl flex-col gap-6 p-4 outline-none"
+        className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-6 pb-12 outline-none md:px-6 md:pt-8"
       >
         {children}
       </main>

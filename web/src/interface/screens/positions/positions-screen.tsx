@@ -3,9 +3,19 @@ import { QuotePanel } from '../../components/blocks/quote-panel';
 import { BlockError } from '../../components/feedback/block-error';
 import { EmptyState } from '../../components/feedback/empty-state';
 import { LoadingState } from '../../components/feedback/loading-state';
+import { PageHeader } from '../../components/layout/page-header';
+import { ScreenBlock } from '../../components/layout/screen-block';
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { Button } from '../../components/ui';
-import { actions, blockNames, positions, screenTitles, states } from '../../i18n/messages';
+import { Button, ButtonLink } from '../../components/ui';
+import {
+  actions,
+  blockNames,
+  dashboard,
+  market,
+  positions,
+  screenTitles,
+  states,
+} from '../../i18n/messages';
 import { usePositions } from '../../queries/use-positions';
 
 /** Posição da API; cada cotação nova a reconsulta (query-client.ts, FR-033). */
@@ -28,7 +38,7 @@ function PositionBlock() {
       }
       // Com a reconsulta falhando, linhas e rodapé seguem os da última posição, marcados.
       return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <PositionList position={state.data} isStale={state.status === 'stale'} />
           {state.status === 'stale' && (
             <Button variant="secondary" className="self-start" onPress={refresh}>
@@ -43,9 +53,19 @@ function PositionBlock() {
 export default function PositionsScreen() {
   usePageTitle(screenTitles.positions);
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{screenTitles.positions}</h1>
-      <QuotePanel mode="buy" />
+    <div className="flex flex-col gap-6">
+      <PageHeader title={screenTitles.positions} description={positions.description}>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink to="/venda" variant="secondary">
+            {dashboard.quickActions.sell}
+          </ButtonLink>
+          <ButtonLink to="/compra">{dashboard.quickActions.buy}</ButtonLink>
+        </div>
+      </PageHeader>
+      {/* A cotação fica sempre no mesmo lugar da árvore: remontá-la refaria a consulta. */}
+      <ScreenBlock title={market.sections.quote}>
+        <QuotePanel mode="buy" inline />
+      </ScreenBlock>
       <PositionBlock />
     </div>
   );

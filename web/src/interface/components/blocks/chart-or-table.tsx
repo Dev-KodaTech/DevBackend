@@ -3,22 +3,15 @@ import { ToggleButton } from 'react-aria-components';
 import { actions, blockNames, dashboard, states } from '../../i18n/messages';
 import { useQuoteHistory } from '../../queries/use-quote-history';
 import { BlockError } from '../feedback/block-error';
-import { EmptyState } from '../feedback/empty-state';
 import { LoadingState } from '../feedback/loading-state';
-import { Button, cx } from '../ui';
-import { FOCUS_RING } from '../ui/class-names';
+import { Button, ChartIcon, RefreshIcon } from '../ui';
+import { SEGMENT_GROUP, SEGMENT_TOGGLE } from '../ui/class-names';
 import { QuoteTable } from './quote-table';
 
 // Recharts fica fora do chunk inicial (SC-008).
 const QuoteChart = lazy(() => import('./quote-chart'));
 
 type View = 'chart' | 'table';
-
-const TOGGLE = cx(
-  'inline-flex min-h-11 items-center rounded-md border border-border px-4 font-medium',
-  'data-selected:bg-foreground data-selected:text-background',
-  FOCUS_RING,
-);
 
 /**
  * Histórico de 24 h como gráfico ou tabela; a escolha é feita por dois botões com
@@ -40,12 +33,15 @@ export function ChartOrTable() {
         <BlockError error={state.error} blockName={blockNames.chart} onRetry={refresh} />
       )}
       {points.length === 0 ? (
-        <EmptyState message={states.noHistory} />
+        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-divider bg-surface px-4 py-8 text-center text-sm text-muted">
+          <ChartIcon className="size-7" />
+          <p>{states.noHistory}</p>
+        </div>
       ) : (
         <>
-          <div role="group" aria-label={dashboard.chart.viewLabel} className="flex flex-wrap gap-2">
+          <div role="group" aria-label={dashboard.chart.viewLabel} className={SEGMENT_GROUP}>
             <ToggleButton
-              className={TOGGLE}
+              className={SEGMENT_TOGGLE}
               isSelected={view === 'chart'}
               onChange={() => {
                 setView('chart');
@@ -54,7 +50,7 @@ export function ChartOrTable() {
               {actions.showChart}
             </ToggleButton>
             <ToggleButton
-              className={TOGGLE}
+              className={SEGMENT_TOGGLE}
               isSelected={view === 'table'}
               onChange={() => {
                 setView('table');
@@ -73,6 +69,7 @@ export function ChartOrTable() {
         </>
       )}
       <Button variant="secondary" className="self-start" onPress={refresh}>
+        <RefreshIcon />
         {dashboard.chart.refresh}
       </Button>
     </div>

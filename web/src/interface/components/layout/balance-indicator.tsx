@@ -44,10 +44,14 @@ export function BalanceIndicator() {
         role="status"
         aria-live="polite"
         aria-busy={state.status === 'loading'}
-        className="flex flex-wrap items-center justify-end gap-x-1"
+        className="flex flex-wrap items-center justify-end gap-x-1 sm:flex-col sm:items-end sm:gap-0"
       >
-        <span className="sr-only sm:not-sr-only sm:text-muted">{balanceIndicator.label}</span>{' '}
-        <BalanceText state={state} />
+        <span className="sr-only sm:not-sr-only sm:text-xs sm:text-muted">
+          {balanceIndicator.label}
+        </span>{' '}
+        <span className="flex flex-wrap items-center justify-end gap-x-1">
+          <BalanceText state={state} />
+        </span>
       </p>
       {hasFailed && (
         <Button variant="secondary" onPress={refetch}>

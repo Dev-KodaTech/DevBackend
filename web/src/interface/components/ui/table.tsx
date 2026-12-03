@@ -30,11 +30,26 @@ export function Table({ caption, children, className }: TableProps) {
 }
 
 export function TableHeader<T extends object>(props: TableHeaderProps<T>) {
-  return <AriaTableHeader {...props} className="border-b border-border text-left" />;
+  return <AriaTableHeader {...props} className="text-left" />;
 }
 
-export function Column(props: Omit<ColumnProps, 'className'>) {
-  return <AriaColumn {...props} className={cx('px-2 py-2 font-semibold', FOCUS_RING)} />;
+/** `end`: colunas numéricas, alinhadas à direita. */
+type Align = 'start' | 'end';
+
+export function Column({
+  align = 'start',
+  ...props
+}: Omit<ColumnProps, 'className'> & { align?: Align }) {
+  return (
+    <AriaColumn
+      {...props}
+      className={cx(
+        'bg-surface px-3 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase first:rounded-l-lg last:rounded-r-lg',
+        align === 'end' && 'text-right',
+        FOCUS_RING,
+      )}
+    />
+  );
 }
 
 export function TableBody<T extends object>(props: TableBodyProps<T>) {
@@ -42,9 +57,26 @@ export function TableBody<T extends object>(props: TableBodyProps<T>) {
 }
 
 export function Row<T extends object>(props: Omit<RowProps<T>, 'className'>) {
-  return <AriaRow {...props} className={cx('border-b border-divider', FOCUS_RING)} />;
+  return (
+    <AriaRow
+      {...props}
+      className={cx('border-b border-divider last:border-b-0 hover:bg-surface', FOCUS_RING)}
+    />
+  );
 }
 
-export function Cell(props: Omit<CellProps, 'className'>) {
-  return <AriaCell {...props} className={cx('px-2 py-2 tabular-nums', FOCUS_RING)} />;
+export function Cell({
+  align = 'start',
+  ...props
+}: Omit<CellProps, 'className'> & { align?: Align }) {
+  return (
+    <AriaCell
+      {...props}
+      className={cx(
+        'px-3 py-3 whitespace-nowrap tabular-nums',
+        align === 'end' && 'text-right',
+        FOCUS_RING,
+      )}
+    />
+  );
 }

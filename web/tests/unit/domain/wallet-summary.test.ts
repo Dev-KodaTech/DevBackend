@@ -3,9 +3,11 @@ import { btc } from '../../../src/domain/bitcoin-amount';
 import type { Investment, Position } from '../../../src/domain/models';
 import { money } from '../../../src/domain/money';
 import {
+  allocate,
   availableForRedemption,
   directionFromPercentString,
   summarize,
+  totalBitcoin,
 } from '../../../src/domain/wallet-summary';
 
 // SC-011: totais exatos em centavos e variação arredondada para −∞ em 2 casas.
@@ -111,5 +113,45 @@ describe('availableForRedemption', () => {
 
   it('posição vazia → R$ 0,00', () => {
     expect(availableForRedemption(position([]))).toEqual(money(0n));
+  });
+});
+
+describe('allocate', () => {
+  it('saldo 50.491,86 + BTC 7.852,30 → patrimônio 58.344,16; 86,54% em reais e 13,46% em BTC', () => {
+    expect(allocate(money(5049186n), money(785230n))).toEqual({
+      total: money(5834416n),
+      cashShareBp: 8654n,
+      bitcoinShareBp: 1346n,
+    });
+  });
+
+  it('as duas partes somam sempre 100,00%', () => {
+    const result = allocate(money(1n), money(2n));
+    expect(result?.cashShareBp).toBe(3333n);
+    expect(result?.bitcoinShareBp).toBe(6667n);
+  });
+
+  it('só reais → 100% em reais', () => {
+    expect(allocate(money(18000n), money(0n))).toEqual({
+      total: money(18000n),
+      cashShareBp: 10_000n,
+      bitcoinShareBp: 0n,
+    });
+  });
+
+  it('patrimônio zero → null (nada a dividir)', () => {
+    expect(allocate(money(0n), money(0n))).toBeNull();
+  });
+});
+
+describe('totalBitcoin', () => {
+  it('soma exata em satoshis', () => {
+    const a = { ...investment(1n, 1n, 'a'), btcAmount: btc(2351631n) };
+    const b = { ...investment(1n, 1n, 'b'), btcAmount: btc(1n) };
+    expect(totalBitcoin([a, b])).toEqual(btc(2351632n));
+  });
+
+  it('lista vazia → 0 BTC', () => {
+    expect(totalBitcoin([])).toEqual(btc(0n));
   });
 });

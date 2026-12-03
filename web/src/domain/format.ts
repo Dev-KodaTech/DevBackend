@@ -48,6 +48,12 @@ const signedPercent = (hundredths: bigint): string => {
 /** Pontos-base (1 bp = 0,01 %) → `+1,23%`, `−1,24%`, `0,00%`. */
 export const formatBasisPoints = (bp: bigint): string => signedPercent(bp);
 
+/** Participação em pontos-base, sem sinal → `86,54%`. */
+export const formatShare = (bp: bigint): string => {
+  const { integer, fraction } = splitScaled(bp, 2);
+  return `${integer},${fraction}%`;
+};
+
 /** Percentual da API (`"-1.00"`) → `−1,00%`, sem reconversão numérica. */
 export const formatPercentString = (text: string): string => {
   const isNegative = text.startsWith('-');

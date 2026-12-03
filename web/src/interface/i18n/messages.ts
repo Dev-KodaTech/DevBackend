@@ -112,6 +112,9 @@ export const quotePanel = {
   buyPrice: 'Cotação de compra',
   sellPrice: 'Cotação de venda',
   at: (time: string) => `às ${time}`,
+  spread: 'Spread',
+  spreadValue: (amount: string, share: string | null) =>
+    share === null ? amount : `${amount} (${share})`,
   onDate: (date: string) => `de ${date}`,
 } as const;
 
@@ -130,6 +133,16 @@ export const dashboard = {
     variation: 'Variação total',
     derivedAt: (time: string) => `${notices.derivedFromPosition} às ${time}`,
     buyInvite: 'Comprar bitcoin',
+    patrimony: 'Patrimônio total',
+    patrimonyHint: 'saldo disponível + valor bruto atual',
+    allocation: 'Divisão do patrimônio',
+    cashShare: (share: string) => `Reais · ${share}`,
+    bitcoinShare: (share: string) => `Bitcoin · ${share}`,
+  },
+  quickActions: {
+    deposit: 'Depositar',
+    sell: 'Vender',
+    buy: 'Comprar BTC',
   },
   chart: {
     viewLabel: 'Exibição do histórico',
@@ -164,7 +177,27 @@ export const operationResult = {
   checkPositions: 'Ver posição',
 } as const;
 
+/** Elementos comuns às telas de Depósito, Compra e Venda. */
+export const operation = {
+  steps: {
+    value: 'Valor',
+    preview: 'Prévia',
+    done: 'Confirmação',
+  },
+  quickAmounts: 'Valores rápidos',
+  estimate: 'Estimativa',
+  notBinding: 'não vinculante',
+  summary: 'Resumo',
+  pending: '—',
+} as const;
+
 export const deposit = {
+  description: 'Adicione saldo em reais para comprar bitcoin.',
+  formTitle: 'Quanto você quer depositar?',
+  currentBalance: 'Saldo atual',
+  depositLine: 'Depósito',
+  balanceAfter: 'Saldo após o depósito',
+  addAmount: (value: string) => `+ ${value}`,
   confirm: 'Confirmar depósito',
   resultTitle: 'Depósito realizado',
   amount: 'Valor depositado',
@@ -182,6 +215,14 @@ export const preview = {
 } as const;
 
 export const buy = {
+  description: 'Converta saldo em bitcoin pela cotação de venda.',
+  stepsLabel: 'Etapas da compra',
+  formTitle: 'Quanto você quer investir?',
+  youGet: 'Você recebe aproximadamente',
+  amountLine: 'Valor',
+  balanceAfter: 'Saldo após a compra',
+  allBalance: 'Todo o saldo',
+  overBalance: 'Valor acima do saldo disponível',
   balance: 'Saldo disponível',
   makeDeposit: 'Depositar',
   openPreview: 'Ver prévia',
@@ -195,6 +236,25 @@ export const buy = {
 } as const;
 
 export const sell = {
+  description: 'Resgate parte ou toda a sua posição em bitcoin para o saldo em reais.',
+  stepsLabel: 'Etapas da venda',
+  formTitle: 'Quanto você quer resgatar?',
+  estimatedBtc: 'Quantidade estimada a vender',
+  amountLine: 'Valor solicitado',
+  balanceAfter: 'Saldo após a venda',
+  remaining: 'Posição restante',
+  shareOfPosition: (share: string) => `${share} da posição disponível`,
+  partLabel: 'Parte da posição',
+  percent: (value: string) => `${value}%`,
+  all: 'Tudo',
+  overAvailable: 'Valor acima do disponível para resgate',
+  howItWorks: 'Como funciona a venda',
+  /** As três partes de `notices.sellExplanation`, em passos. */
+  howItWorksSteps: [
+    'A venda resgata primeiro os investimentos mais antigos.',
+    'Se o valor pedido cobrir só parte de um investimento, ele é encerrado e o restante é reinvestido automaticamente com a cotação original.',
+    'As duas operações aparecem no extrato.',
+  ],
   available: 'Disponível para resgate',
   positionAt: (time: string) => `posição às ${time}`,
   stale: 'desatualizado',
@@ -216,6 +276,11 @@ export const sell = {
 } as const;
 
 export const positions = {
+  description: 'Seus investimentos ativos, do mais antigo para o mais recente.',
+  activeTitle: 'Investimentos ativos',
+  count: (count: number) => (count === 1 ? '1 investimento' : `${count} investimentos`),
+  totalBtc: 'Total em BTC',
+  spreadTitle: 'Por que o valor atual começa abaixo do investido?',
   caption: 'Investimentos ativos, do mais antigo para o mais recente',
   purchasedAt: 'Data da compra',
   amountInvested: 'Valor investido',
@@ -231,6 +296,22 @@ export const positions = {
 } as const;
 
 export const statement = {
+  description: 'Todas as movimentações da sua conta no período escolhido.',
+  periodLabel: 'Período',
+  quickPeriod: 'Período rápido',
+  lastDays: (days: number) => `${days} dias`,
+  totals: 'Totais do período',
+  typeTotal: (label: string, count: number) => `${label} · ${count}`,
+  typePlural: {
+    DEPOSIT: 'Depósitos',
+    PURCHASE: 'Compras',
+    REDEMPTION: 'Resgates',
+    REINVESTMENT: 'Reinvestimentos',
+  },
+  entriesTitle: 'Movimentações',
+  typeFilter: 'Tipo de movimentação',
+  allTypes: (count: number) => `Todos · ${count}`,
+  noEntriesOfType: 'Nenhuma movimentação deste tipo no período',
   caption: 'Movimentações, da mais recente para a mais antiga',
   type: 'Tipo',
   occurredAt: 'Data e hora',
@@ -244,6 +325,7 @@ export const statement = {
 } as const;
 
 export const market = {
+  description: 'Cotação do bitcoin, histórico das últimas 24 horas e volume negociado hoje.',
   sections: {
     quote: 'Cotação atual',
     chart: dashboard.sections.chart,
@@ -288,6 +370,22 @@ export const formErrors = {
   amountInvalidFormat: 'Use o formato 1.234,56',
   amountTooLarge: 'Valor grande demais',
   dateInvalid: 'Informe uma data válida (dd/mm/aaaa)',
+} as const;
+
+/** Painel e textos de apoio das telas de Entrar e Criar conta. */
+export const auth = {
+  tagline: 'Invista em bitcoin com simplicidade.',
+  intro: 'Acompanhe saldo, posição e cotação num só lugar.',
+  featuresLabel: 'O que você encontra',
+  features: [
+    'Depósitos simulados para experimentar sem risco',
+    'Compra e venda pela cotação do momento, com prévia antes de confirmar',
+    'Posição, extrato e histórico de 24 horas sempre à mão',
+  ],
+  footnote: 'Nenhum dinheiro real é movimentado.',
+  loginDescription: 'Acesse sua carteira para continuar.',
+  registerDescription: 'Leva menos de um minuto. Você começa com saldo zero.',
+  passwordHint: 'Mínimo de 8 caracteres',
 } as const;
 
 export const authLinks = {

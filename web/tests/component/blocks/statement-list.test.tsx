@@ -62,9 +62,10 @@ describe('StatementList', () => {
     const { screen } = await renderList();
     await expect.element(table(screen)).toBeVisible();
     const depositRow = table(screen).element().querySelector('tbody tr');
-    const dashes = [...(depositRow?.querySelectorAll('[aria-hidden="true"]') ?? [])].map(
-      (element) => element.textContent,
-    );
+    // Ícones de tipo também são `aria-hidden`, mas sem texto: só os "—" interessam aqui.
+    const dashes = [...(depositRow?.querySelectorAll('[aria-hidden="true"]') ?? [])]
+      .map((element) => element.textContent)
+      .filter((text) => text !== '');
     expect(dashes).toEqual(['—', '—']);
     const hiddenTexts = [...(depositRow?.querySelectorAll('.sr-only') ?? [])].map(
       (element) => element.textContent,

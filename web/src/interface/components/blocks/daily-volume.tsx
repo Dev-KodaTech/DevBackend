@@ -3,7 +3,7 @@ import { blockNames, dashboard } from '../../i18n/messages';
 import { useDailyVolume } from '../../queries/use-daily-volume';
 import { BlockError } from '../feedback/block-error';
 import { LoadingState } from '../feedback/loading-state';
-import { Button } from '../ui';
+import { Button, RefreshIcon } from '../ui';
 
 const labels = dashboard.dailyVolume;
 
@@ -18,16 +18,17 @@ export function DailyVolume() {
 
   const { date, btcBought, btcSold } = state.data;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {state.status === 'stale' && (
         <BlockError error={state.error} blockName={blockNames.dailyVolume} onRetry={refresh} />
       )}
       <p className="text-sm text-muted">{labels.on(formatCivilDate(date))}</p>
-      <ul className="flex flex-col gap-1 tabular-nums">
-        <li>{labels.bought(formatBtc(btcBought))}</li>
-        <li>{labels.sold(formatBtc(btcSold))}</li>
+      <ul className="grid grid-cols-1 gap-3 font-medium tabular-nums min-[420px]:grid-cols-2">
+        <li className="rounded-lg bg-surface p-3">{labels.bought(formatBtc(btcBought))}</li>
+        <li className="rounded-lg bg-surface p-3">{labels.sold(formatBtc(btcSold))}</li>
       </ul>
       <Button variant="secondary" className="self-start" onPress={refresh}>
+        <RefreshIcon />
         {labels.refresh}
       </Button>
     </div>

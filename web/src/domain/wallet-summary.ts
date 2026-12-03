@@ -1,3 +1,4 @@
+import { btc, type BitcoinAmount } from './bitcoin-amount';
 import { divideFloor } from './integer-math';
 import type { Investment, Position } from './models';
 import { addMoney, subtractMoney, ZERO_MONEY, type Money } from './money';
@@ -47,3 +48,23 @@ export const summarize = (investments: readonly Investment[]): WalletSummary | n
 /** Disponível para resgate (FR-034): soma exata dos valores brutos atuais da posição. */
 export const availableForRedemption = (position: Position): Money =>
   position.investments.reduce((sum, i) => addMoney(sum, i.currentGrossValue), ZERO_MONEY);
+
+/** Patrimônio total e a fatia de cada parte, em pontos-base que somam exatamente 10.000. */
+export interface Allocation {
+  readonly total: Money;
+  readonly cashShareBp: bigint;
+  readonly bitcoinShareBp: bigint;
+}
+
+/** Saldo em reais + valor bruto atual em BTC; `null` quando não há patrimônio a dividir. */
+export const allocate = (cash: Money, bitcoin: Money): Allocation | null => {
+  if (cash.cents < 0n || bitcoin.cents < 0n) return null;
+  const total = addMoney(cash, bitcoin);
+  if (total.cents === 0n) return null;
+  const cashShareBp = divideFloor(cash.cents * 10_000n, total.cents);
+  return { total, cashShareBp, bitcoinShareBp: 10_000n - cashShareBp };
+};
+
+/** Soma exata (satoshis) do BTC de todos os investimentos da posição. */
+export const totalBitcoin = (investments: readonly Investment[]): BitcoinAmount =>
+  btc(investments.reduce((sum, i) => sum + i.btcAmount.satoshis, 0n));
