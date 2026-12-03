@@ -4,7 +4,7 @@ import { QuotePanel } from '../../components/blocks/quote-panel';
 import { PageHeader } from '../../components/layout/page-header';
 import { ScreenBlock } from '../../components/layout/screen-block';
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { ButtonLink } from '../../components/ui';
+import { ButtonLink } from '../../components/ui/button-link';
 import { dashboard, market, screenTitles } from '../../i18n/messages';
 
 /**

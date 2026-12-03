@@ -6,7 +6,7 @@ import { useStatement } from '../../queries/use-statement';
 import { BlockError } from '../feedback/block-error';
 import { EmptyState } from '../feedback/empty-state';
 import { LoadingState } from '../feedback/loading-state';
-import { Link } from '../ui';
+import { Link } from '../ui/link';
 import { EntryTypeIcon } from './entry-type-icon';
 
 const labels = dashboard.recentEntries;

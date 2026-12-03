@@ -42,6 +42,12 @@ const INTERFACE_GROUPS = [
     group: layer('infrastructure'),
     message: 'A interface não importa infrastructure; a ligação é feita em src/main.',
   },
+  {
+    // Um barrel importado pelo shell leva todos os componentes (e o react-aria deles) para o
+    // chunk inicial e estoura o orçamento do SC-008 (.specify/bugs/bundle-budget-redesign).
+    regex: '(^|/)components/ui(/index)?$|^\\.{1,2}/ui(/index)?$',
+    message: 'Importe cada componente de UI pelo próprio arquivo (ex.: ../ui/button), sem barrel.',
+  },
 ];
 
 export default tseslint.config(

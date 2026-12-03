@@ -9,7 +9,8 @@ import {
 import type { StatementEntry } from '../../../domain/models';
 import { entryTypes, statement as labels, states } from '../../i18n/messages';
 import { MD_UP, useMediaQuery } from '../layout/use-media-query';
-import { Cell, Column, Row, Table, TableBody, TableHeader, VisuallyHidden } from '../ui';
+import { Cell, Column, Row, Table, TableBody, TableHeader } from '../ui/table';
+import { VisuallyHidden } from '../ui/visually-hidden';
 import { EntryTypeIcon } from './entry-type-icon';
 
 /** Depósito não tem BTC nem cotação: "—" na tela, "não se aplica" para o leitor de tela. */

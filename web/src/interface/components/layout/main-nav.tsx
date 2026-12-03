@@ -1,6 +1,6 @@
 import { Link as RouterLink, useLocation, useNavigate } from '@tanstack/react-router';
 import { navigation } from '../../i18n/messages';
-import { Menu, MenuItem } from '../ui';
+import { Menu, MenuItem } from '../ui/menu';
 
 const NAV_LINK =
   'flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted hover:bg-surface hover:text-foreground aria-[current=page]:bg-divider/60 aria-[current=page]:font-semibold aria-[current=page]:text-foreground';

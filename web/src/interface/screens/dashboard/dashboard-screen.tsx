@@ -5,7 +5,7 @@ import { RecentEntries } from '../../components/blocks/recent-entries';
 import { WalletSummary } from '../../components/blocks/wallet-summary';
 import { ScreenBlock } from '../../components/layout/screen-block';
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { ButtonLink } from '../../components/ui';
+import { ButtonLink } from '../../components/ui/button-link';
 import { dashboard, screenTitles } from '../../i18n/messages';
 
 /**

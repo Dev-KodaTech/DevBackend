@@ -6,7 +6,8 @@ import { LoadingState } from '../../components/feedback/loading-state';
 import { PageHeader } from '../../components/layout/page-header';
 import { ScreenBlock } from '../../components/layout/screen-block';
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { Button, ButtonLink } from '../../components/ui';
+import { Button } from '../../components/ui/button';
+import { ButtonLink } from '../../components/ui/button-link';
 import {
   actions,
   blockNames,

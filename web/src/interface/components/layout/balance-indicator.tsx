@@ -1,7 +1,9 @@
 import { formatMoney } from '../../../domain/format';
 import { actions, balanceIndicator, states } from '../../i18n/messages';
 import { useBalance, type BalanceState } from '../../queries/use-balance';
-import { Badge, Button, VisuallyHidden } from '../ui';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { VisuallyHidden } from '../ui/visually-hidden';
 
 function BalanceText({ state }: { state: BalanceState }) {
   switch (state.status) {

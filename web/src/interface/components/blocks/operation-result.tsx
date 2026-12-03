@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { notices, operationResult } from '../../i18n/messages';
-import { Button, CheckIcon, MailIcon } from '../ui';
+import { Button } from '../ui/button';
+import { CheckIcon, MailIcon } from '../ui/icons';
 
 export interface OperationResultItem {
   readonly label: string;

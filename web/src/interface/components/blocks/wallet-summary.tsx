@@ -16,7 +16,9 @@ import { usePositions } from '../../queries/use-positions';
 import { BlockError } from '../feedback/block-error';
 import { EmptyState } from '../feedback/empty-state';
 import { LoadingState } from '../feedback/loading-state';
-import { Badge, Button, cx } from '../ui';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { cx } from '../ui/class-names';
 
 const labels = dashboard.summary;
 

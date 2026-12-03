@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useSessionController } from '../../app-context';
 import { actions, APP_NAME } from '../../i18n/messages';
-import { Button, LogoutIcon } from '../ui';
+import { Button } from '../ui/button';
+import { LogoutIcon } from '../ui/icons';
 import { MainNav } from './main-nav';
 
 export interface HeaderProps {

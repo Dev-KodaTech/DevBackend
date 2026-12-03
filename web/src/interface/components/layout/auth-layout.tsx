@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { APP_NAME, auth } from '../../i18n/messages';
-import { CheckIcon } from '../ui';
+import { CheckIcon } from '../ui/icons';
 
 function Logo({ tone }: { tone: 'light' | 'dark' }) {
   return (

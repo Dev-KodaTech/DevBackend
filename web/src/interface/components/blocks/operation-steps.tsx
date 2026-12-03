@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { operation } from '../../i18n/messages';
-import { cx } from '../ui';
+import { cx } from '../ui/class-names';
 
 export type OperationStep = 1 | 2 | 3;
 

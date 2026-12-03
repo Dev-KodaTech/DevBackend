@@ -3,7 +3,8 @@ import { blockNames, dashboard } from '../../i18n/messages';
 import { useDailyVolume } from '../../queries/use-daily-volume';
 import { BlockError } from '../feedback/block-error';
 import { LoadingState } from '../feedback/loading-state';
-import { Button, RefreshIcon } from '../ui';
+import { Button } from '../ui/button';
+import { RefreshIcon } from '../ui/icons';
 
 const labels = dashboard.dailyVolume;
 

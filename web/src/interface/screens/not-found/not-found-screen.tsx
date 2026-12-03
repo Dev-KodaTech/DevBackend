@@ -1,5 +1,5 @@
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { Link } from '../../components/ui';
+import { Link } from '../../components/ui/link';
 import { useSessionController } from '../../app-context';
 import { actions, errorScreens, screenTitles } from '../../i18n/messages';
 

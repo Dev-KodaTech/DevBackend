@@ -17,19 +17,11 @@ import {
 import { notices, positions as labels, states } from '../../i18n/messages';
 import { ScreenBlock } from '../layout/screen-block';
 import { MD_UP, useMediaQuery } from '../layout/use-media-query';
-import {
-  Alert,
-  Badge,
-  Cell,
-  Column,
-  cx,
-  InfoIcon,
-  Row,
-  Table,
-  TableBody,
-  TableHeader,
-  TILE,
-} from '../ui';
+import { Alert } from '../ui/alert';
+import { Badge } from '../ui/badge';
+import { Cell, Column, Row, Table, TableBody, TableHeader } from '../ui/table';
+import { cx, TILE } from '../ui/class-names';
+import { InfoIcon } from '../ui/icons';
 
 const DIRECTION_TEXT: Record<Direction, string> = {
   up: states.up,

@@ -1,5 +1,5 @@
 import type { ProtectedPath } from '../../router/protected-paths';
-import { Link } from '../ui';
+import { Link } from '../ui/link';
 
 export interface EmptyStateProps {
   readonly message: string;

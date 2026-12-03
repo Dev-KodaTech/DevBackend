@@ -4,7 +4,8 @@ import { actions, blockNames, dashboard, states } from '../../i18n/messages';
 import { useQuoteHistory } from '../../queries/use-quote-history';
 import { BlockError } from '../feedback/block-error';
 import { LoadingState } from '../feedback/loading-state';
-import { Button, ChartIcon, RefreshIcon } from '../ui';
+import { Button } from '../ui/button';
+import { ChartIcon, RefreshIcon } from '../ui/icons';
 import { SEGMENT_GROUP, SEGMENT_TOGGLE } from '../ui/class-names';
 import { QuoteTable } from './quote-table';
 

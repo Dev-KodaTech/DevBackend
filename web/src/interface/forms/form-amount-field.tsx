@@ -1,6 +1,6 @@
 import { useController, type Control, type FieldPath, type FieldValues } from 'react-hook-form';
-import { AmountField } from '../components/ui';
-import type { TextFieldProps } from '../components/ui';
+import { AmountField } from '../components/ui/amount-field';
+import type { TextFieldProps } from '../components/ui/text-field';
 
 export interface FormAmountFieldProps<V extends FieldValues, T = V> extends Omit<
   TextFieldProps,

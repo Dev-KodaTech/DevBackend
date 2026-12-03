@@ -1,6 +1,7 @@
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { Alert, Button } from '../../components/ui';
+import { Alert } from '../../components/ui/alert';
+import { Button } from '../../components/ui/button';
 import { actions, errorScreens, screenTitles } from '../../i18n/messages';
 
 /** Erro de uma rota, exibido dentro do shell; nunca mostra `error.message` (FR-058). */

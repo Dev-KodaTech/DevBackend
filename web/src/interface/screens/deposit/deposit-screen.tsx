@@ -11,7 +11,11 @@ import { VerifyOperationNotice } from '../../components/feedback/verify-operatio
 import { PageHeader } from '../../components/layout/page-header';
 import { ScreenBlock } from '../../components/layout/screen-block';
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { Alert, Button, ChipButton, InfoIcon, Link, MailIcon } from '../../components/ui';
+import { Alert } from '../../components/ui/alert';
+import { Button } from '../../components/ui/button';
+import { ChipButton } from '../../components/ui/chip-button';
+import { InfoIcon, MailIcon } from '../../components/ui/icons';
+import { Link } from '../../components/ui/link';
 import { messageFor } from '../../errors/api-error-messages';
 import { amountSchema } from '../../forms/amount-schema';
 import { FormAmountField } from '../../forms/form-amount-field';

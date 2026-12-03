@@ -1,5 +1,6 @@
 import { usePageTitle } from '../../components/layout/use-page-title';
-import { Alert, Button } from '../../components/ui';
+import { Alert } from '../../components/ui/alert';
+import { Button } from '../../components/ui/button';
 import { actions, errorScreens, screenTitles } from '../../i18n/messages';
 
 /** Última barreira (ex.: chunk que não carregou): recarregar ou voltar ao login. */

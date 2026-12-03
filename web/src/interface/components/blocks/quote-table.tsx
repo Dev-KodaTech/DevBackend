@@ -2,7 +2,7 @@ import { formatDate, formatMoney, formatTime } from '../../../domain/format';
 import type { HistoryPoint } from '../../../domain/models';
 import { toTableRows } from '../../../domain/quote-history-grid';
 import { dashboard, states } from '../../i18n/messages';
-import { Cell, Column, Row, Table, TableBody, TableHeader } from '../ui';
+import { Cell, Column, Row, Table, TableBody, TableHeader } from '../ui/table';
 
 const labels = dashboard.chart;
 

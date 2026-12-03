@@ -6,7 +6,9 @@ import {
   type ErrorContext,
 } from '../../errors/api-error-messages';
 import { actions } from '../../i18n/messages';
-import { Alert, Button, Link } from '../ui';
+import { Alert } from '../ui/alert';
+import { Button } from '../ui/button';
+import { Link } from '../ui/link';
 
 export interface BlockErrorProps {
   readonly error: ApiError;

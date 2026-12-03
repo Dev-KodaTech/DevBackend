@@ -7,7 +7,8 @@ import type { StatementFilter as Filter } from '../../../application/ports';
 import { FormDateField } from '../../forms/form-date-field';
 import { statementFilterSchema } from '../../forms/statement-filter-schema';
 import { actions, fields, statement as labels } from '../../i18n/messages';
-import { Alert, Button } from '../ui';
+import { Alert } from '../ui/alert';
+import { Button } from '../ui/button';
 import { SEGMENT_GROUP, SEGMENT_TOGGLE } from '../ui/class-names';
 
 export interface StatementFilterProps {

@@ -6,7 +6,11 @@ import { actions, blockNames, quotePanel, states } from '../../i18n/messages';
 import { useCurrentQuote } from '../../queries/use-current-quote';
 import { BlockError } from '../feedback/block-error';
 import { LoadingState } from '../feedback/loading-state';
-import { Badge, Button, cx, RefreshIcon, VisuallyHidden } from '../ui';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
+import { cx } from '../ui/class-names';
+import { RefreshIcon } from '../ui/icons';
+import { VisuallyHidden } from '../ui/visually-hidden';
 
 export interface QuotePanelProps {
   /** Preços exibidos: compra (Venda, posição), venda (Compra) ou ambos (Dashboard, Mercado). */

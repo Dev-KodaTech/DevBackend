@@ -1,6 +1,6 @@
 import { useSearch } from '@tanstack/react-router';
 import { verifyOperation } from '../../i18n/messages';
-import { Alert } from '../ui';
+import { Alert } from '../ui/alert';
 
 /**
  * Orientação após login quando a sessão expirou com uma operação financeira sem resposta

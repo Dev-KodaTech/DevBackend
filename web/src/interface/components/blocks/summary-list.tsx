@@ -1,4 +1,4 @@
-import { cx } from '../ui';
+import { cx } from '../ui/class-names';
 
 export interface SummaryRow {
   readonly label: string;

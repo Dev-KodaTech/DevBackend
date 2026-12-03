@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { cx } from '../ui';
+import { cx } from '../ui/class-names';
 
 /** Bloco independente de uma tela: `section` rotulada pelo próprio `h2`. */
 export function ScreenBlock({

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { StatementEntryType } from '../../../domain/models';
-import { ArrowInIcon, ArrowOutIcon, BitcoinIcon, cx, RepeatIcon } from '../ui';
+import { ArrowInIcon, ArrowOutIcon, BitcoinIcon, RepeatIcon } from '../ui/icons';
+import { cx } from '../ui/class-names';
 
 /** Ícone e tom por tipo de movimentação; o nome do tipo sempre fica em texto ao lado. */
 const ENTRY_ICONS: Record<StatementEntryType, { icon: ReactNode; tone: string }> = {

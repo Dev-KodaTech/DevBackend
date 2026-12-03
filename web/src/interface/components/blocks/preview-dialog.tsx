@@ -5,7 +5,8 @@ import type { Money } from '../../../domain/money';
 import { buildBuyPreview, buildSellPreview } from '../../../domain/preview';
 import { actions, notices, preview as texts } from '../../i18n/messages';
 import type { BlockState } from '../../queries/block-state';
-import { Button, Dialog } from '../ui';
+import { Button } from '../ui/button';
+import { Dialog } from '../ui/dialog';
 
 export type PreviewKind = 'buy' | 'sell';
 
