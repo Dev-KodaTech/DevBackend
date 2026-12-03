@@ -81,19 +81,21 @@ aplicá-la e as alternativas rejeitadas.
 ## R7. Cotação: Mercado Bitcoin
 
 - **Decision**: adapter `MercadoBitcoinQuoteProvider` (porta `QuoteProvider`) consulta
-  `GET https://www.mercadobitcoin.net/api/BTC/ticker/` com `fetch` nativo e
-  `AbortSignal.timeout(2000)`. Formato observado em 2026-10-27:
-  `{"ticker":{"buy":"432868.00000000","sell":"432869.00000000","date":1793150956,...}}`.
-  - cotação de **venda** (plataforma vende; cliente compra) = `ticker.sell`
-  - cotação de **compra** (plataforma compra; cliente resgata) = `ticker.buy`
-  - instante = `ticker.date` (unix seconds) → `Date` UTC
+  `GET https://api.mercadobitcoin.net/api/v4/tickers?symbols=BTC-BRL` com `fetch` nativo e
+  `AbortSignal.timeout(2000)`. Formato observado em 2026-12-02 (array, um item por par):
+  `[{"pair":"BTC-BRL","buy":"333131.00000000","sell":"334037.00000000","date":1796262514,...}]`.
+  O adapter seleciona o item com `pair === "BTC-BRL"`.
+  - cotação de **venda** (plataforma vende; cliente compra) = `sell`
+  - cotação de **compra** (plataforma compra; cliente resgata) = `buy`
+  - instante = `date` (unix seconds) → `Date` UTC
   - preços: string com 8 casas → centavos por truncamento (`"432868.12999999"` →
     `43286812n`), sem float
-  - resposta inválida (campo ausente, preço ≤ 0, `buy > sell`), status ≠ 2xx, timeout ou erro
-    de rede → `QuoteUnavailable`
+  - resposta inválida (par `BTC-BRL` ausente, campo ausente, preço ≤ 0, `buy > sell`),
+    status ≠ 2xx, timeout ou erro de rede → `QuoteUnavailable`
 - O `fetch` é injetado no adapter (testes usam um fake), sem mock global.
-- **Alternatives**: API v4 (pode substituir o adapter sem tocar o domínio); cliente HTTP
-  dedicado (desnecessário).
+- **Alternatives**: API v3 (`https://www.mercadobitcoin.net/api/BTC/ticker/`, formato
+  `{"ticker":{...}}`) — descartada em 2026-12-02: o host `www` passou a responder 403
+  (Cloudflare) / timeout a clientes programáticos; cliente HTTP dedicado (desnecessário).
 
 ## R8. Cotação atual com idade ≤ 60 s (FR-018)
 

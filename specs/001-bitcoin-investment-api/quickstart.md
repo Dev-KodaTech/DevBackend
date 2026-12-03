@@ -11,7 +11,7 @@ validação e os resultados esperados.
 
 - Docker Engine 24+ e Docker Compose v2.
 - Opcional (rodar fora do container e executar testes): Node.js 24 LTS e pnpm 10.
-- Acesso de saída HTTPS para `www.mercadobitcoin.net` (cotação real).
+- Acesso de saída HTTPS para `api.mercadobitcoin.net` (cotação real).
 
 ## 1. Configuração
 
@@ -97,7 +97,7 @@ pnpm test:integration     # Testcontainers: requer Docker em execução
 ```
 
 Esperado: todos passam. A suíte de integração cobre os Acceptance Scenarios da spec e os
-testes específicos do Plan (mapeamento `ticker.sell`/`ticker.buy`, regra de 60 s,
+testes específicos do Plan (mapeamento `sell`/`buy`, regra de 60 s,
 concorrência, isolamento entre contas, operações recusadas sem efeito e sem e-mail).
 
 ## 6. Resiliência (manual)

@@ -7,7 +7,7 @@ import { FakeClock } from '../../../../support/fakes/fake-clock.js';
 
 type FetchCall = { url: string; init: RequestInit };
 
-const SOURCE_URL = 'http://quote-source.test/api/BTC/ticker/';
+const SOURCE_URL = 'http://quote-source.test/api/v4/tickers?symbols=BTC-BRL';
 const NOW = '2026-10-27T13:10:00.000Z';
 
 function fakeFetch(respond: (init: RequestInit) => Promise<Response>) {
@@ -22,18 +22,20 @@ function fakeFetch(respond: (init: RequestInit) => Promise<Response>) {
 const jsonResponse = (body: unknown, status = 200) =>
   Promise.resolve(new Response(JSON.stringify(body), { status }));
 
-const ticker = (overrides: Record<string, unknown> = {}) => ({
-  ticker: {
+const ticker = (overrides: Record<string, unknown> = {}) => [
+  {
+    pair: 'BTC-BRL',
     high: '440000.00000000',
     low: '430000.00000000',
     vol: '12.34567890',
     last: '432868.50000000',
     buy: '432868.00000000',
     sell: '432869.00000000',
+    open: '435000.00000000',
     date: 1793150956,
     ...overrides,
   },
-});
+];
 
 const build = (fetchFn: typeof fetch) =>
   new MercadoBitcoinQuoteProvider({ url: SOURCE_URL, fetch: fetchFn, clock: new FakeClock(NOW) });
@@ -81,13 +83,28 @@ describe('MercadoBitcoinQuoteProvider', () => {
     ['preço como número', { buy: 432868 }],
     ['buy > sell', { buy: '432870.00000000', sell: '432869.00000000' }],
     ['date inválida', { date: 'ontem' }],
+    ['par diferente de BTC-BRL', { pair: 'ETH-BRL' }],
+    ['par ausente', { pair: undefined }],
   ])('%s → QuoteUnavailable', async (_name, overrides) => {
     const { fetchFn } = fakeFetch(() => jsonResponse(ticker(overrides)));
 
     expect(await build(fetchFn).fetchCurrent()).toEqual(err(quoteUnavailable()));
   });
 
-  it.each([{}, { ticker: null }, [], 'texto'])(
+  it('seleciona o item BTC-BRL quando a resposta traz mais de um par', async () => {
+    const [btc] = ticker();
+    const { fetchFn } = fakeFetch(() =>
+      jsonResponse([{ ...btc, pair: 'ETH-BRL', buy: '1.00000000', sell: '2.00000000' }, btc]),
+    );
+
+    const result = await build(fetchFn).fetchCurrent();
+
+    if (!result.isOk) throw new Error('esperava ok');
+    expect(result.value.buyPrice.centsPerBtc).toBe(43286800n);
+    expect(result.value.sellPrice.centsPerBtc).toBe(43286900n);
+  });
+
+  it.each([{}, { ticker: {} }, [], [null], 'texto'])(
     'corpo inesperado %j → QuoteUnavailable',
     async (body) => {
       const { fetchFn } = fakeFetch(() => jsonResponse(body));

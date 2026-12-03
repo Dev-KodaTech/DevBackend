@@ -41,7 +41,7 @@ versionada).
   `docker-compose`) e Buildx
 - `git`, `curl`, `jq` e `openssl` (usados nos comandos abaixo)
 - Para desenvolvimento e testes fora do container: Node.js 24 LTS e pnpm 10
-- Saída HTTPS para `www.mercadobitcoin.net` (cotação real)
+- Saída HTTPS para `api.mercadobitcoin.net` (cotação real)
 
 No Linux, siga o [passo a passo](#executando-no-linux-passo-a-passo) abaixo.
 

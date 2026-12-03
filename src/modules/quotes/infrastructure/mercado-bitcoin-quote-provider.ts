@@ -6,15 +6,16 @@ import type { QuoteProvider } from '../application/quote-provider.js';
 
 const TIMEOUT_MS = 2_000;
 const PRICE_PATTERN = /^(\d{1,15})(?:\.(\d+))?$/;
+const PAIR = 'BTC-BRL';
 
 export type MercadoBitcoinQuoteProviderOptions = {
-  /** `QUOTE_SOURCE_URL` (ticker v3: `GET /api/BTC/ticker/`). */
+  /** `QUOTE_SOURCE_URL` (tickers v4: `GET /api/v4/tickers?symbols=BTC-BRL`). */
   url: string;
   fetch: typeof fetch;
   clock: Clock;
 };
 
-type Ticker = { buy?: unknown; sell?: unknown; date?: unknown };
+type Ticker = { pair?: unknown; buy?: unknown; sell?: unknown; date?: unknown };
 
 /** `"432868.12999999"` → `43286812n`: centavos por truncamento, sem ponto flutuante. */
 function priceToCents(value: unknown): bigint | null {
@@ -26,12 +27,21 @@ function priceToCents(value: unknown): bigint | null {
   return BigInt(match[1]) * 100n + BigInt(cents);
 }
 
-function parseTicker(body: unknown, fetchedAt: Date): Result<Quote, QuoteUnavailable> {
-  const ticker =
-    typeof body === 'object' && body !== null && 'ticker' in body ? body.ticker : undefined;
-  if (typeof ticker !== 'object' || ticker === null) return err(quoteUnavailable());
+/** v4 responde com um array de tickers, um por par solicitado em `symbols`. */
+function findTicker(body: unknown): Ticker | undefined {
+  if (!Array.isArray(body)) return undefined;
+  const items: unknown[] = body;
+  return items.find(
+    (item): item is Ticker =>
+      typeof item === 'object' && item !== null && (item as Ticker).pair === PAIR,
+  );
+}
 
-  const { buy, sell, date } = ticker as Ticker;
+function parseTicker(body: unknown, fetchedAt: Date): Result<Quote, QuoteUnavailable> {
+  const ticker = findTicker(body);
+  if (ticker === undefined) return err(quoteUnavailable());
+
+  const { buy, sell, date } = ticker;
   const buyCents = priceToCents(buy);
   const sellCents = priceToCents(sell);
   if (buyCents === null || sellCents === null) return err(quoteUnavailable());
@@ -52,7 +62,7 @@ function parseTicker(body: unknown, fetchedAt: Date): Result<Quote, QuoteUnavail
   return quote.isOk ? quote : err(quoteUnavailable());
 }
 
-/** Ticker do Mercado Bitcoin (research.md R7): `ticker.buy` → compra, `ticker.sell` → venda. */
+/** Ticker v4 do Mercado Bitcoin (research.md R7): `buy` → compra, `sell` → venda. */
 export class MercadoBitcoinQuoteProvider implements QuoteProvider {
   constructor(private readonly options: MercadoBitcoinQuoteProviderOptions) {}
 

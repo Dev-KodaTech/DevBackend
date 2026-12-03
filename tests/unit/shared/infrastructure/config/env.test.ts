@@ -23,7 +23,7 @@ describe('loadEnv', () => {
       jwt: { secret: 'x'.repeat(32), expiresInSeconds: 3600 },
       corsOrigins: [],
       rateLimit: { globalPerMinute: 120, authPerMinute: 10 },
-      quoteSourceUrl: 'https://www.mercadobitcoin.net/api/BTC/ticker/',
+      quoteSourceUrl: 'https://api.mercadobitcoin.net/api/v4/tickers?symbols=BTC-BRL',
       email: { provider: 'smtp', smtp: { host: 'localhost', port: 1025 } },
     });
   });

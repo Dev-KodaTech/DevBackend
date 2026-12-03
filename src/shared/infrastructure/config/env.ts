@@ -44,7 +44,7 @@ const schema = z
     TRUST_PROXY: trustProxySchema.optional(),
     RATE_LIMIT_GLOBAL_PER_MINUTE: z.coerce.number().int().positive().default(120),
     RATE_LIMIT_AUTH_PER_MINUTE: z.coerce.number().int().positive().default(10),
-    QUOTE_SOURCE_URL: z.url().default('https://www.mercadobitcoin.net/api/BTC/ticker/'),
+    QUOTE_SOURCE_URL: z.url().default('https://api.mercadobitcoin.net/api/v4/tickers?symbols=BTC-BRL'),
     EMAIL_PROVIDER: z.enum(['brevo', 'smtp']).default('smtp'),
     EMAIL_FROM: z.string().min(1),
     SMTP_HOST: z.string().default('localhost'),
