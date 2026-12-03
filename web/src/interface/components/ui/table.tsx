@@ -33,6 +33,9 @@ export function TableHeader<T extends object>(props: TableHeaderProps<T>) {
   return <AriaTableHeader {...props} className="text-left" />;
 }
 
+// Abaixo de `sm` o texto quebra e o respiro é menor: em 360 px a tabela de cotações (única visível
+// no mobile) precisa caber sem rolagem horizontal (SC-006).
+
 /** `end`: colunas numéricas, alinhadas à direita. */
 type Align = 'start' | 'end';
 
@@ -44,7 +47,7 @@ export function Column({
     <AriaColumn
       {...props}
       className={cx(
-        'bg-surface px-3 py-2.5 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase first:rounded-l-lg last:rounded-r-lg',
+        'bg-surface px-2 py-2.5 text-xs font-semibold tracking-wide text-muted uppercase first:rounded-l-lg last:rounded-r-lg sm:px-3 sm:whitespace-nowrap',
         align === 'end' && 'text-right',
         FOCUS_RING,
       )}
@@ -73,7 +76,7 @@ export function Cell({
     <AriaCell
       {...props}
       className={cx(
-        'px-3 py-3 whitespace-nowrap tabular-nums',
+        'px-2 py-3 tabular-nums sm:px-3 sm:whitespace-nowrap',
         align === 'end' && 'text-right',
         FOCUS_RING,
       )}

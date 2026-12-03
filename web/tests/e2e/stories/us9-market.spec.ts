@@ -33,6 +33,9 @@ test.describe('US9 — Mercado', { tag: '@us9' }, () => {
   test('cenário 2: teclado — Tab até o gráfico e setas atualizam o tooltip', async ({ page }) => {
     await page.setViewportSize(VIEWPORTS.desktop);
     await openMarket(page);
+    // O clique em "Entrar" deixa o cursor parado; se ele cair sobre o gráfico, o hover do Recharts
+    // vence o foco e o tooltip mostra o ponto do mouse. Este cenário é só de teclado.
+    await page.mouse.move(0, 0);
 
     await region(page, CHART).getByRole('button', { name: 'Ver como tabela' }).focus();
     await page.keyboard.press('Tab');
